@@ -96,6 +96,10 @@ services:
       LAB08_CH_HTTP_PORT: 8123
     ports:
       - "${AIRFLOW_PORT:-18081}:8080"
+    # DAG'и и dbt берутся прямо из репозитория: правка = git pull, без пересборки образа
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags:ro
+      - ./dbt/lab08_dbt:/opt/airflow/dbt/lab08_dbt:ro
     depends_on:
       clickhouse:
         condition: service_healthy
