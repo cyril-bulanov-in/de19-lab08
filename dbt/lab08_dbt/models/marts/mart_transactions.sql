@@ -1,0 +1,61 @@
+-- Витрина для дашборда (БТ-01…04, 06, 07, 09…11): одна строка = одна транзакция ядра.
+-- Все определения метрик — здесь. Superset только суммирует и группирует.
+{{ config(order_by='(tx_date, created_at, transaction_id)') }}
+
+with closed_days as (
+    -- день D закрыт, когда загружен файл отмен за D+1 (БТ, раздел 4.6).
+    -- Второе условие (сверка без FAIL) добавим вместе со слоем качества.
+    select distinct toDate(slot) - 1 as closed_date
+    from {{ source('stg', 'stg_cancellations') }}
+    where source = 's3'
+),
+
+promos as (
+    select promo_code_id as p_promo_code_id, code as p_code, max_uses as p_max_uses
+    from {{ ref('core_promo_codes') }}
+)
+
+select
+    -- ключ
+    t.tx_key,
+    t.transaction_id,
+
+    -- время, UTC
+    t.created_at,
+    t.tx_date,
+    toHour(t.created_at)                                                as hour,
+    concat(toString(toDayOfWeek(t.created_at)), ' ',
+           arrayElement(['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'],
+                        toDayOfWeek(t.created_at)))                     as weekday,
+    toUInt8(t.tx_date in (select closed_date from closed_days))         as is_day_closed,
+
+    -- измерения для фильтров и группировок
+    t.user_id,
+    t.user_group,
+    t.is_test,
+    t.status_group,
+    t.transaction_type,
+    t.currency,
+    p.p_code                                                            as promo_code,
+    t.cancel_reason,
+
+    -- меры: Superset их суммирует
+    toUInt8(1)                                                          as tx_cnt,
+    t.is_purchase                                                       as purchase_cnt,
+    toUInt8(t.is_purchase = 1 and t.is_cancelled = 0)                   as purchase_net_cnt,
+    t.is_cancelled                                                      as cancelled_cnt,
+    if(t.status_group = 'success', t.amount, 0)                         as turnover_amount,
+    if(t.status_group = 'success', t.amount_tgrk, 0)                    as turnover_tgrk,
+    if(t.is_purchase = 1, t.amount_tgrk, 0)                             as revenue_gross_tgrk,
+    if(t.is_purchase = 1 and t.is_cancelled = 0, t.amount_tgrk, 0)      as revenue_net_tgrk,
+    if(t.is_cancelled = 1, t.amount_tgrk, 0)                            as cancelled_tgrk,
+
+    -- мера для среднего, а не для суммы
+    t.hours_to_cancel,
+
+    -- промокоды (БТ-04): использование = покупка с промокодом
+    toUInt8(t.is_purchase = 1 and t.promo_code_id is not null and t.is_promo_expired = 0) as promo_use_in_time,
+    toUInt8(t.is_purchase = 1 and t.promo_code_id is not null and t.is_promo_expired = 1) as promo_use_expired,
+    p.p_max_uses                                                        as promo_max_uses
+from {{ ref('core_transactions') }} as t
+left join promos as p on p.p_promo_code_id = t.promo_code_id

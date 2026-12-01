@@ -1,0 +1,13 @@
+version: 2
+
+models:
+  - name: mart_transactions
+    description: >
+      Витрина для дашборда: одна строка = одна транзакция ядра плюс готовые колонки.
+      Меры (*_cnt, *_tgrk, turnover_amount, promo_use_*) в Superset суммируются,
+      hours_to_cancel — усредняется, активные пользователи — uniq(user_id) по успешным.
+    columns:
+      - name: tx_key
+        tests: [unique, not_null]
+      - name: weekday
+        description: '"1 Пн" … "7 Вс": номер впереди, чтобы дни сортировались по порядку'
