@@ -27,7 +27,7 @@ test_list as (
     from {{ source('stg', 'stg_test_users') }} final
     where json_ok = 1
       and test_user_uuid is not null
-)
+),
 
 flagged as (
     select

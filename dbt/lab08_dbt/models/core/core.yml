@@ -18,15 +18,18 @@ models:
       - name: user_group
         tests:
           - accepted_values:
-              values: ['real', 'test', 'unknown', 'empty']
+              arguments:
+                values: ['real', 'test', 'unknown', 'empty']
       - name: status_group
         tests:
           - accepted_values:
-              values: ['success', 'failed', 'other']
+              arguments:
+                values: ['success', 'failed', 'other']
       - name: currency
         tests:
           - accepted_values:
-              values: ['TGRK', 'PUNK', 'RUB']
+              arguments:
+                values: ['TGRK', 'PUNK', 'RUB']
               config:
                 severity: warn
       - name: amount_tgrk
@@ -46,7 +49,8 @@ models:
       - name: reason
         tests:
           - accepted_values:
-              values: ['insufficient_funds', 'user_request', 'fraud_detected']
+              arguments:
+                values: ['insufficient_funds', 'user_request', 'fraud_detected']
               config:
                 severity: warn
 
@@ -56,7 +60,8 @@ models:
       - name: currency
         tests:
           - accepted_values:
-              values: ['PUNK', 'RUB']
+              arguments:
+                values: ['PUNK', 'RUB']
       - name: rate
         tests: [not_null]
 
