@@ -34,8 +34,10 @@ services:
 
   # --- Демо-источник S3: MinIO с данными сэмпла --------------------------------
 
+  # образ собирается локально из minio/Dockerfile (готовых образов MinIO больше нет)
   minio:
-    image: minio/minio:latest
+    image: lab08-minio:local
+    build: ./minio
     command: server /data --console-address :9001
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER}
@@ -58,7 +60,8 @@ services:
 
   # создает бакет с публичным чтением и заливает в него сэмпл (одноразовый)
   minio-init:
-    image: minio/mc:latest
+    image: lab08-minio:local
+    build: ./minio
     depends_on:
       minio:
         condition: service_started
