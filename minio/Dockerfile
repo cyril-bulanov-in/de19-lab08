@@ -7,10 +7,10 @@ ENV CGO_ENABLED=0
 RUN go install github.com/minio/minio@latest \
  && go install github.com/minio/mc@latest
 
+# Финальный этап без apt-get: с сервера курса зеркало deb.debian.org недоступно.
+# Сертификаты берем из образа golang.
 FROM debian:bookworm-slim
-RUN apt-get update \
- && apt-get install -y --no-install-recommends ca-certificates \
- && rm -rf /var/lib/apt/lists/*
+COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
 COPY --from=build /go/bin/minio /go/bin/mc /usr/local/bin/
 EXPOSE 9000 9001
 ENTRYPOINT ["minio"]
