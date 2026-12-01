@@ -105,7 +105,25 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  # --- Дашборд ---------------------------------------------------------------------
+
+  superset:
+    image: lab08-superset:local
+    build: ./superset
+    env_file: .env
+    command: ["bash", "/app/lab08/start.sh"]
+    ports:
+      - "${SUPERSET_PORT:-18088}:8088"
+    volumes:
+      - ./superset:/app/lab08:ro
+      - superset_home:/app/superset_home
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+    restart: unless-stopped
+
 volumes:
   clickhouse_data:
   minio_data:
   demo_bucket:
+  superset_home:
