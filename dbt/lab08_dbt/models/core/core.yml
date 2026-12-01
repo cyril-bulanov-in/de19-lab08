@@ -1,0 +1,73 @@
+version: 2
+
+models:
+  - name: int_transactions
+    description: Транзакции без повторов S3/Kafka, одна строка на (transaction_id, created_at).
+    columns:
+      - name: transaction_id
+        tests: [not_null]
+      - name: created_at
+        tests: [not_null]
+
+  - name: core_transactions
+    description: Транзакции ядра с примененными правилами раздела 4 бизнес-требований.
+    columns:
+      - name: tx_key
+        description: cityHash64(transaction_id, created_at) — ключ транзакции
+        tests: [unique, not_null]
+      - name: user_group
+        tests:
+          - accepted_values:
+              values: ['real', 'test', 'unknown', 'empty']
+      - name: status_group
+        tests:
+          - accepted_values:
+              values: ['success', 'failed', 'other']
+      - name: currency
+        tests:
+          - accepted_values:
+              values: ['TGRK', 'PUNK', 'RUB']
+              config:
+                severity: warn
+      - name: amount_tgrk
+        description: NULL только если для валюты нет ни одного курса (dq_rate_missing)
+        tests:
+          - not_null:
+              config:
+                severity: warn
+
+  - name: core_cancellations
+    description: Отмены с привязкой к транзакции (original_transaction_id + сумма).
+    columns:
+      - name: cancellation_id
+        tests: [unique, not_null]
+      - name: is_orphan
+        description: 1 — транзакция для отмены не найдена
+      - name: reason
+        tests:
+          - accepted_values:
+              values: ['insufficient_funds', 'user_request', 'fraud_detected']
+              config:
+                severity: warn
+
+  - name: core_exchange_rates
+    description: Курсы в длинном формате, одна строка = валюта в момент обновления.
+    columns:
+      - name: currency
+        tests:
+          - accepted_values:
+              values: ['PUNK', 'RUB']
+      - name: rate
+        tests: [not_null]
+
+  - name: core_users
+    description: Пользователи, последняя версия записи справочника.
+    columns:
+      - name: user_id
+        tests: [unique, not_null]
+
+  - name: core_promo_codes
+    description: Промокоды, последняя версия записи справочника.
+    columns:
+      - name: promo_code_id
+        tests: [unique, not_null]

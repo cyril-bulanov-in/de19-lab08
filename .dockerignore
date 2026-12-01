@@ -1,0 +1,12 @@
+# В образ Airflow попадают только airflow/dags и dbt/lab08_dbt
+.git
+.github
+.env
+data
+docs
+sql
+tools
+clickhouse
+**/target
+**/logs
+**/__pycache__

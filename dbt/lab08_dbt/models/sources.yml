@@ -1,0 +1,16 @@
+version: 2
+
+sources:
+  - name: stg
+    description: >
+      Staging: сырые строки из S3 и Kafka плюс разобранные колонки.
+      Таблицы создаются вручную (01_staging.sql) и наполняются загрузчиком, а не dbt.
+      Движок ReplacingMergeTree, поэтому читаем с FINAL.
+    schema: lab08
+    tables:
+      - name: stg_transactions
+      - name: stg_cancellations
+      - name: stg_exchange_rates
+      - name: stg_users
+      - name: stg_test_users
+      - name: stg_promo_codes

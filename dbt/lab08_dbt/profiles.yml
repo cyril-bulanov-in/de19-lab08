@@ -1,0 +1,14 @@
+# Профиль без секретов: все берется из переменных окружения, поэтому файл лежит в git.
+# dbt ищет profiles.yml сначала в текущей папке, так что запускать из папки проекта.
+lab08:
+  target: dev
+  outputs:
+    dev:
+      type: clickhouse
+      driver: native
+      host: "{{ env_var('LAB08_CH_HOST', 'localhost') }}"
+      port: "{{ env_var('LAB08_CH_NATIVE_PORT', '9000') | int }}"
+      user: "{{ env_var('LAB08_CH_USER', 'default') }}"
+      password: "{{ env_var('LAB08_CH_PASSWORD', '') }}"
+      schema: lab08
+      threads: 2

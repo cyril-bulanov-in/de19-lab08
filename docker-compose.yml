@@ -1,0 +1,104 @@
+# Lab 8: транзакционная аналитика. Каркас стека, поднимается одной командой:
+#   cp .env.example .env   # и заполнить пароли
+#   docker compose up -d
+#
+# По умолчанию источник S3 — MinIO внутри стека с данными сэмпла (демо-режим).
+# Для боевого бакета поменять LAB08_S3_URL в .env.
+# Порты на хосте сдвинуты (18123, 19000, ...): на сервере курса стандартные уже заняты.
+
+name: lab08
+
+services:
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:26.9
+    environment:
+      CLICKHOUSE_USER: ${LAB08_CH_USER}
+      CLICKHOUSE_PASSWORD: ${LAB08_CH_PASSWORD}
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
+      LAB08_S3_URL: ${LAB08_S3_URL}
+    ports:
+      - "${CH_HTTP_PORT:-18123}:8123"
+      - "${CH_NATIVE_PORT:-19000}:9000"
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+      - ./sql:/sql:ro
+      - ./clickhouse/initdb:/docker-entrypoint-initdb.d:ro
+    ulimits:
+      nofile: { soft: 262144, hard: 262144 }
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8123/ping"]
+      interval: 5s
+      retries: 30
+    restart: unless-stopped
+
+  # --- Демо-источник S3: MinIO с данными сэмпла --------------------------------
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address :9001
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    ports:
+      - "${MINIO_API_PORT:-19010}:9000"
+      - "${MINIO_CONSOLE_PORT:-19011}:9001"
+    volumes:
+      - minio_data:/data
+    restart: unless-stopped
+
+  # раскладывает data/sample по структуре бакета (одноразовый)
+  demo-data:
+    image: python:3.10-slim
+    command: ["python", "/tools/split_sample.py", "--sample", "/sample", "--out", "/bucket/tree"]
+    volumes:
+      - ./tools:/tools:ro
+      - ./data/sample:/sample:ro
+      - demo_bucket:/bucket
+
+  # создает бакет с публичным чтением и заливает в него сэмпл (одноразовый)
+  minio-init:
+    image: minio/mc:latest
+    depends_on:
+      minio:
+        condition: service_started
+      demo-data:
+        condition: service_completed_successfully
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    volumes:
+      - demo_bucket:/bucket:ro
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        until mc alias set local http://minio:9000 "$$MINIO_ROOT_USER" "$$MINIO_ROOT_PASSWORD"; do sleep 1; done
+        mc mb --ignore-existing local/npl-de-lab08-2026
+        mc anonymous set download local/npl-de-lab08-2026
+        mc mirror --overwrite --remove /bucket/tree local/npl-de-lab08-2026
+
+  # --- Оркестрация ----------------------------------------------------------------
+
+  airflow:
+    image: ghcr.io/cyril-bulanov-in/de19-lab08-airflow:latest
+    build:
+      context: .
+      dockerfile: airflow/Dockerfile
+    env_file: .env
+    environment:
+      _AIRFLOW_DB_MIGRATE: "true"
+      _AIRFLOW_WWW_USER_CREATE: "true"
+      LAB08_CH_HOST: clickhouse
+      LAB08_CH_NATIVE_PORT: 9000
+      LAB08_CH_HTTP_PORT: 8123
+    ports:
+      - "${AIRFLOW_PORT:-18081}:8080"
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  clickhouse_data:
+  minio_data:
+  demo_bucket:
