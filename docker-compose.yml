@@ -113,7 +113,7 @@ services:
     env_file: .env
     command: ["bash", "/app/lab08/start.sh"]
     ports:
-      - "${SUPERSET_PORT:-18088}:8088"
+      - "${SUPERSET_UI_PORT:-18088}:8088"
     volumes:
       - ./superset:/app/lab08:ro
       - superset_home:/app/superset_home
