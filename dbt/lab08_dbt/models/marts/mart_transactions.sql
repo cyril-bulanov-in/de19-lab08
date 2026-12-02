@@ -25,7 +25,7 @@ select
     t.tx_date,
     toHour(t.created_at)                                                as hour,
     concat(toString(toDayOfWeek(t.created_at)), ' ',
-           arrayElement(['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'],
+           arrayElement(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
                         toDayOfWeek(t.created_at)))                     as weekday,
     toUInt8(t.tx_date in (select closed_date from closed_days))         as is_day_closed,
 

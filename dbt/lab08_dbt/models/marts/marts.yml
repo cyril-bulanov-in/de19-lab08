@@ -10,4 +10,4 @@ models:
       - name: tx_key
         tests: [unique, not_null]
       - name: weekday
-        description: '"1 Пн" … "7 Вс": номер впереди, чтобы дни сортировались по порядку'
+        description: '"1 Mon" … "7 Sun": The day number is first in order to sort days'
