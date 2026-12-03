@@ -1,0 +1,710 @@
+table_name: transactions
+main_dttm_col: tx_date
+currency_code_column: null
+description: null
+default_endpoint: null
+offset: 0
+cache_timeout: null
+catalog: null
+schema: lab08
+sql: "select  tx_date\n    ,   created_at\n    ,   hour\n    ,   weekday\n    ,  \
+  \ is_day_closed\n    ,   user_id\n    ,   user_group\n    ,   is_test\n    ,   status_group\n\
+  \    ,   transaction_type\n    ,   currency\n    ,   promo_code\n    ,   cancel_reason\n\
+  \    ,   tx_cnt\n    ,   purchase_cnt\n    ,   purchase_net_cnt\n    ,   cancelled_cnt\n\
+  \    ,   turnover_amount\n    ,   turnover_tgrk\n    ,   revenue_gross_tgrk\n  \
+  \  ,   revenue_net_tgrk\n    ,   cancelled_tgrk\n    ,   hours_to_cancel\n    ,\
+  \   promo_use_in_time\n    ,   promo_use_expired\n    ,   promo_max_uses\nfrom \
+  \   lab08.mart_transactions"
+params: null
+template_params: null
+filter_select_enabled: true
+fetch_values_predicate: null
+extra: null
+normalize_columns: false
+always_filter_main_dttm: false
+folders: null
+uuid: 40a29be2-4b74-45b8-8b59-0864ffd9688b
+metrics:
+- metric_name: promo_revenue_share
+  verbose_name: Promo share of revenue
+  metric_type: null
+  expression: sumIf(revenue_gross_tgrk, promo_code IS NOT NULL) / nullIf(sum(revenue_gross_tgrk),
+    0)
+  description: null
+  d3format: null
+  currency: null
+  extra:
+    warning_markdown: ''
+  warning_text: null
+- metric_name: purchase_day_last
+  verbose_name: Purchases per day, last
+  metric_type: null
+  expression: arrayElement(tupleElement(sumMap([tx_date], [toUInt64(purchase_cnt)]),
+    2), -1)
+  description: null
+  d3format: null
+  currency: null
+  extra:
+    warning_markdown: ''
+  warning_text: null
+- metric_name: purchase_hour_last
+  verbose_name: Purchases per hour, last
+  metric_type: null
+  expression: arrayElement(tupleElement(sumMap([tx_date], [toUInt64(purchase_cnt)]),
+    2), -1)
+  description: null
+  d3format: null
+  currency: null
+  extra:
+    warning_markdown: ''
+  warning_text: null
+- metric_name: tx_day_last
+  verbose_name: Transactions per day, last
+  metric_type: null
+  expression: arrayElement(tupleElement(sumMap([tx_date], [toUInt64(tx_cnt)]), 2),
+    -1)
+  description: null
+  d3format: null
+  currency: null
+  extra:
+    warning_markdown: ''
+  warning_text: null
+- metric_name: tx_hour_last
+  verbose_name: Transactions per hour, last
+  metric_type: null
+  expression: arrayElement(tupleElement(sumMap([tx_date], [toUInt64(tx_cnt)]), 2),
+    -1)
+  description: null
+  d3format: null
+  currency: null
+  extra:
+    warning_markdown: ''
+  warning_text: null
+- metric_name: cancel_share_sum
+  verbose_name: Cancellation rate (by amount)
+  metric_type: null
+  expression: "sum(cancelled_tgrk) / nullIf(sum(turnover_tgrk), 0)\t"
+  description: null
+  d3format: null
+  currency: null
+  extra:
+    warning_markdown: ''
+  warning_text: null
+- metric_name: promo_limit_pct
+  verbose_name: Limit used, %
+  metric_type: null
+  expression: sum(promo_use_in_time) / nullIf(max(promo_max_uses), 0)
+  description: null
+  d3format: null
+  currency: null
+  extra:
+    warning_markdown: ''
+  warning_text: null
+- metric_name: purchase_day_avg
+  verbose_name: Purchases per day, avg
+  metric_type: null
+  expression: arrayAvg(tupleElement(sumMap([tx_date], [toUInt64(purchase_cnt)]), 2))
+  description: null
+  d3format: null
+  currency: null
+  extra:
+    warning_markdown: ''
+  warning_text: null
+- metric_name: "purchase_hour_av\u043F"
+  verbose_name: Purchases per hour, avg
+  metric_type: null
+  expression: arrayAvg(tupleElement(sumMap([tx_date], [toUInt64(purchase_cnt)]), 2))
+  description: null
+  d3format: null
+  currency: null
+  extra:
+    warning_markdown: ''
+  warning_text: null
+- metric_name: tx_day_avg
+  verbose_name: Transactions per day, avg
+  metric_type: null
+  expression: arrayAvg(tupleElement(sumMap([tx_date], [toUInt64(tx_cnt)]), 2))
+  description: null
+  d3format: null
+  currency: null
+  extra:
+    warning_markdown: ''
+  warning_text: null
+- metric_name: tx_hour_avg
+  verbose_name: Transactions per hour, avg
+  metric_type: null
+  expression: arrayAvg(tupleElement(sumMap([tx_date], [toUInt64(tx_cnt)]), 2))
+  description: null
+  d3format: null
+  currency: null
+  extra:
+    warning_markdown: ''
+  warning_text: null
+- metric_name: purchase_day_max
+  verbose_name: Purchases per day, max
+  metric_type: null
+  expression: arrayMax(tupleElement(sumMap([tx_date], [toUInt64(purchase_cnt)]), 2))
+  description: null
+  d3format: null
+  currency: null
+  extra:
+    warning_markdown: ''
+  warning_text: null
+- metric_name: purchase_hour_max
+  verbose_name: Purchases per hour, max
+  metric_type: null
+  expression: arrayMax(tupleElement(sumMap([tx_date], [toUInt64(purchase_cnt)]), 2))
+  description: null
+  d3format: null
+  currency: null
+  extra:
+    warning_markdown: ''
+  warning_text: null
+- metric_name: purchase_day_min
+  verbose_name: Purchases per day, min
+  metric_type: null
+  expression: arrayMin(tupleElement(sumMap([tx_date], [toUInt64(purchase_cnt)]), 2))
+  description: null
+  d3format: null
+  currency: null
+  extra:
+    warning_markdown: ''
+  warning_text: null
+- metric_name: purchase_hour_min
+  verbose_name: Purchases per hour, min
+  metric_type: null
+  expression: arrayMin(tupleElement(sumMap([tx_date], [toUInt64(purchase_cnt)]), 2))
+  description: null
+  d3format: null
+  currency: null
+  extra:
+    warning_markdown: ''
+  warning_text: null
+- metric_name: tx_day_max
+  verbose_name: Transactions per day, max
+  metric_type: null
+  expression: arrayMax(tupleElement(sumMap([tx_date], [toUInt64(tx_cnt)]), 2))
+  description: null
+  d3format: null
+  currency: null
+  extra:
+    warning_markdown: ''
+  warning_text: null
+- metric_name: tx_hour_max
+  verbose_name: Transactions per hour, max
+  metric_type: null
+  expression: arrayMax(tupleElement(sumMap([tx_date], [toUInt64(tx_cnt)]), 2))
+  description: null
+  d3format: null
+  currency: null
+  extra:
+    warning_markdown: ''
+  warning_text: null
+- metric_name: tx_day_min
+  verbose_name: Transactions per day, min
+  metric_type: null
+  expression: arrayMin(tupleElement(sumMap([tx_date], [toUInt64(tx_cnt)]), 2))
+  description: null
+  d3format: null
+  currency: null
+  extra:
+    warning_markdown: ''
+  warning_text: null
+- metric_name: tx_hour_min
+  verbose_name: Transactions per hour, min
+  metric_type: null
+  expression: arrayMin(tupleElement(sumMap([tx_date], [toUInt64(tx_cnt)]), 2))
+  description: null
+  d3format: null
+  currency: null
+  extra:
+    warning_markdown: ''
+  warning_text: null
+- metric_name: avg_check
+  verbose_name: Average check, TGRK
+  metric_type: null
+  expression: sum(revenue_gross_tgrk) / nullIf(sum(purchase_cnt), 0)
+  description: null
+  d3format: ',.1f'
+  currency: null
+  extra: {}
+  warning_text: null
+- metric_name: hours_to_cancel
+  verbose_name: Avg time to cancel, h
+  metric_type: null
+  expression: avg(hours_to_cancel)
+  description: null
+  d3format: null
+  currency: null
+  extra:
+    warning_markdown: ''
+  warning_text: null
+- metric_name: active_users
+  verbose_name: Active users
+  metric_type: null
+  expression: uniqExactIf(user_id, status_group = 'success')
+  description: null
+  d3format: ',.0f'
+  currency: null
+  extra: {}
+  warning_text: null
+- metric_name: success_tx
+  verbose_name: Successful transactions
+  metric_type: null
+  expression: sumIf(tx_cnt, status_group = 'success')
+  description: null
+  d3format: ',.0f'
+  currency: null
+  extra: {}
+  warning_text: null
+- metric_name: revenue_gross
+  verbose_name: Gross revenue, TGRK
+  metric_type: null
+  expression: sum(revenue_gross_tgrk)
+  description: null
+  d3format: null
+  currency: null
+  extra:
+    warning_markdown: ''
+  warning_text: null
+- metric_name: revenue_net
+  verbose_name: Net revenue, TGRK
+  metric_type: null
+  expression: sum(revenue_net_tgrk)
+  description: null
+  d3format: null
+  currency: null
+  extra:
+    warning_markdown: ''
+  warning_text: null
+- metric_name: turnover_amount
+  verbose_name: Turnover, original currency
+  metric_type: null
+  expression: sum(turnover_amount)
+  description: null
+  d3format: null
+  currency: null
+  extra:
+    warning_markdown: ''
+  warning_text: null
+- metric_name: purchases_net
+  verbose_name: Purchases excl. cancelled
+  metric_type: null
+  expression: sum(purchase_net_cnt)
+  description: null
+  d3format: null
+  currency: null
+  extra:
+    warning_markdown: ''
+  warning_text: null
+- metric_name: promo_in_time
+  verbose_name: Uses within validity
+  metric_type: null
+  expression: sum(promo_use_in_time)
+  description: null
+  d3format: null
+  currency: null
+  extra:
+    warning_markdown: ''
+  warning_text: null
+- metric_name: promo_expired
+  verbose_name: Uses after expiry
+  metric_type: null
+  expression: sum(promo_use_expired)
+  description: null
+  d3format: null
+  currency: null
+  extra:
+    warning_markdown: ''
+  warning_text: null
+- metric_name: turnover_tgrk
+  verbose_name: Turnover, TGRK
+  metric_type: null
+  expression: sum(turnover_tgrk)
+  description: null
+  d3format: null
+  currency: null
+  extra:
+    warning_markdown: ''
+  warning_text: null
+- metric_name: count
+  verbose_name: COUNT(*)
+  metric_type: count
+  expression: COUNT(*)
+  description: null
+  d3format: null
+  currency: null
+  extra:
+    warning_markdown: ''
+  warning_text: null
+- metric_name: cancels
+  verbose_name: Cancellations
+  metric_type: null
+  expression: sum(cancelled_cnt)
+  description: null
+  d3format: null
+  currency: null
+  extra:
+    warning_markdown: ''
+  warning_text: null
+- metric_name: purchases
+  verbose_name: Purchases
+  metric_type: null
+  expression: sum(purchase_cnt)
+  description: null
+  d3format: null
+  currency: null
+  extra:
+    warning_markdown: ''
+  warning_text: null
+- metric_name: tx
+  verbose_name: Transactions
+  metric_type: null
+  expression: sum(tx_cnt)
+  description: null
+  d3format: null
+  currency: null
+  extra:
+    warning_markdown: ''
+  warning_text: null
+columns:
+- column_name: turnover_amount
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: Nullable(Decimal(18, 2))
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: {}
+- column_name: revenue_net_tgrk
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: Nullable(Decimal(18, 4))
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: {}
+- column_name: revenue_gross_tgrk
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: Nullable(Decimal(18, 4))
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: {}
+- column_name: cancelled_tgrk
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: Nullable(Decimal(18, 4))
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: {}
+- column_name: turnover_tgrk
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: Nullable(Decimal(18, 4))
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: {}
+- column_name: created_at
+  verbose_name: null
+  is_dttm: true
+  is_active: true
+  type: DateTime('UTC')
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: {}
+- column_name: hours_to_cancel
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: Nullable(Float64)
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: {}
+- column_name: promo_max_uses
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: Nullable(Int64)
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: {}
+- column_name: user_id
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: Nullable(Int64)
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: {}
+- column_name: promo_use_in_time
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: Nullable(UInt8)
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: {}
+- column_name: purchase_net_cnt
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: Nullable(UInt8)
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: {}
+- column_name: promo_use_expired
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: Nullable(UInt8)
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: {}
+- column_name: purchase_cnt
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: Nullable(UInt8)
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: {}
+- column_name: cancel_reason
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: Nullable(String)
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: {}
+- column_name: transaction_type
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: Nullable(String)
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: {}
+- column_name: promo_code
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: Nullable(String)
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: {}
+- column_name: currency
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: Nullable(String)
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: {}
+- column_name: is_day_closed
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: UInt8
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: {}
+- column_name: cancelled_cnt
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: UInt8
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: {}
+- column_name: tx_cnt
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: UInt8
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: {}
+- column_name: is_test
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: UInt8
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: {}
+- column_name: hour
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: UInt8
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: {}
+- column_name: tx_date
+  verbose_name: null
+  is_dttm: true
+  is_active: true
+  type: Date
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: {}
+- column_name: status_group
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: String
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: {}
+- column_name: user_group
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: String
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: {}
+- column_name: weekday
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: String
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: {}
+version: 1.0.0
+database_uuid: de98cd84-e978-42cd-9edb-941ae342b50b

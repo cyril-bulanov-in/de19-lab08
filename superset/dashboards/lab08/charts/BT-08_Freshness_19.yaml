@@ -1,0 +1,238 @@
+slice_name: BT-08 Freshness
+description: null
+certified_by: null
+certification_details: null
+viz_type: table
+params:
+  datasource: 3__table
+  viz_type: table
+  matrixify_enable: false
+  matrixify_mode_columns: disabled
+  matrixify_dimension_selection_mode_columns: members
+  matrixify_dimension_columns:
+    dimension: ''
+    values: []
+  matrixify_topn_value_columns: 10
+  matrixify_all_sort_by_columns: a_to_z
+  matrixify_topn_order_columns: true
+  matrixify_show_column_headers: true
+  matrixify_fit_columns_dynamically: true
+  matrixify_mode_rows: disabled
+  matrixify_dimension_selection_mode_rows: members
+  matrixify_dimension_rows:
+    dimension: ''
+    values: []
+  matrixify_topn_value_rows: 10
+  matrixify_all_sort_by_rows: a_to_z
+  matrixify_topn_order_rows: true
+  matrixify_show_row_labels: true
+  matrixify_row_height: 300
+  matrixify_charts_per_row: 3
+  matrixify_cell_title_template: ''
+  query_mode: aggregate
+  groupby: []
+  time_grain_sqla: P1D
+  temporal_columns_lookup: {}
+  metrics:
+  - expressionType: SIMPLE
+    column:
+      advanced_data_type: null
+      certification_details: null
+      certified_by: null
+      column_name: minutes_since_check
+      description: null
+      expression: null
+      filterable: true
+      groupby: true
+      id: 35
+      is_certified: false
+      is_dttm: false
+      python_date_format: null
+      type: Nullable(Int64)
+      type_generic: 0
+      uuid: 77743b01-1cf3-4e6a-88ff-232a1628338e
+      verbose_name: null
+      warning_markdown: null
+    aggregate: MAX
+    sqlExpression: null
+    datasourceWarning: false
+    hasCustomLabel: true
+    label: Checks, min ago
+    optionName: metric_x7g5ronv848_siqcioyph3
+  - expressionType: SIMPLE
+    column:
+      advanced_data_type: null
+      certification_details: null
+      certified_by: null
+      column_name: minutes_since_load
+      description: null
+      expression: null
+      filterable: true
+      groupby: true
+      id: 37
+      is_certified: false
+      is_dttm: false
+      python_date_format: null
+      type: Nullable(Int64)
+      type_generic: 0
+      uuid: 197fdf0c-0f39-4c75-8ff1-a056b5119d5b
+      verbose_name: null
+      warning_markdown: null
+    aggregate: MAX
+    sqlExpression: null
+    datasourceWarning: false
+    hasCustomLabel: true
+    label: Data load, min ago
+    optionName: metric_kkfkhdufof_bxmckmtpd68
+  all_columns: []
+  percent_metrics: []
+  adhoc_filters: []
+  order_by_cols: []
+  order_desc: true
+  server_pagination: false
+  server_page_length: 10
+  row_limit: 10000
+  percent_metric_calculation: row_limit
+  show_totals: false
+  table_timestamp_format: smart_date
+  include_search: false
+  allow_rearrange_columns: false
+  allow_render_html: true
+  show_cell_bars: true
+  align_pn: false
+  color_pn: true
+  comparison_color_enabled: false
+  comparison_color_scheme: Green
+  conditional_formatting:
+  - column: Checks, min ago
+    colorScheme: colorSuccess
+    columnFormatting: Checks, min ago
+    objectFormatting: BACKGROUND_COLOR
+    useGradient: true
+    operator: "\u2264"
+    targetValue: 15
+  - column: Checks, min ago
+    colorScheme: colorWarning
+    columnFormatting: Checks, min ago
+    objectFormatting: BACKGROUND_COLOR
+    useGradient: true
+    targetValueLeft: '15'
+    operator: "< x \u2264"
+    targetValueRight: '30'
+  - column: Checks, min ago
+    colorScheme: colorError
+    columnFormatting: Checks, min ago
+    objectFormatting: BACKGROUND_COLOR
+    useGradient: true
+    operator: '>'
+    targetValue: 30
+  - column: Data load, min ago
+    colorScheme: colorSuccess
+    columnFormatting: Data load, min ago
+    objectFormatting: BACKGROUND_COLOR
+    useGradient: true
+    operator: "\u2264"
+    targetValue: 15
+  - column: Data load, min ago
+    colorScheme: colorWarning
+    columnFormatting: Data load, min ago
+    objectFormatting: BACKGROUND_COLOR
+    useGradient: true
+    targetValueLeft: '15'
+    operator: "< x \u2264"
+    targetValueRight: '30'
+  - column: Data load, min ago
+    colorScheme: colorError
+    columnFormatting: Data load, min ago
+    objectFormatting: BACKGROUND_COLOR
+    useGradient: true
+    operator: '>'
+    targetValue: 30
+  comparison_type: values
+  extra_form_data: {}
+  dashboards:
+  - 1
+query_context: "{\"datasource\":{\"id\":3,\"type\":\"table\"},\"force\":false,\"queries\"\
+  :[{\"filters\":[],\"extras\":{\"time_grain_sqla\":\"P1D\",\"having\":\"\",\"where\"\
+  :\"\"},\"applied_time_extras\":{},\"columns\":[],\"metrics\":[{\"expressionType\"\
+  :\"SIMPLE\",\"column\":{\"advanced_data_type\":null,\"certification_details\":null,\"\
+  certified_by\":null,\"column_name\":\"minutes_since_check\",\"description\":null,\"\
+  expression\":null,\"filterable\":true,\"groupby\":true,\"id\":35,\"is_certified\"\
+  :false,\"is_dttm\":false,\"python_date_format\":null,\"type\":\"Nullable(Int64)\"\
+  ,\"type_generic\":0,\"uuid\":\"77743b01-1cf3-4e6a-88ff-232a1628338e\",\"verbose_name\"\
+  :null,\"warning_markdown\":null},\"aggregate\":\"MAX\",\"sqlExpression\":null,\"\
+  datasourceWarning\":false,\"hasCustomLabel\":true,\"label\":\"Checks, min ago\"\
+  ,\"optionName\":\"metric_x7g5ronv848_siqcioyph3\"},{\"expressionType\":\"SIMPLE\"\
+  ,\"column\":{\"advanced_data_type\":null,\"certification_details\":null,\"certified_by\"\
+  :null,\"column_name\":\"minutes_since_load\",\"description\":null,\"expression\"\
+  :null,\"filterable\":true,\"groupby\":true,\"id\":37,\"is_certified\":false,\"is_dttm\"\
+  :false,\"python_date_format\":null,\"type\":\"Nullable(Int64)\",\"type_generic\"\
+  :0,\"uuid\":\"197fdf0c-0f39-4c75-8ff1-a056b5119d5b\",\"verbose_name\":null,\"warning_markdown\"\
+  :null},\"aggregate\":\"MAX\",\"sqlExpression\":null,\"datasourceWarning\":false,\"\
+  hasCustomLabel\":true,\"label\":\"Data load, min ago\",\"optionName\":\"metric_kkfkhdufof_bxmckmtpd68\"\
+  }],\"orderby\":[[{\"expressionType\":\"SIMPLE\",\"column\":{\"advanced_data_type\"\
+  :null,\"certification_details\":null,\"certified_by\":null,\"column_name\":\"minutes_since_check\"\
+  ,\"description\":null,\"expression\":null,\"filterable\":true,\"groupby\":true,\"\
+  id\":35,\"is_certified\":false,\"is_dttm\":false,\"python_date_format\":null,\"\
+  type\":\"Nullable(Int64)\",\"type_generic\":0,\"uuid\":\"77743b01-1cf3-4e6a-88ff-232a1628338e\"\
+  ,\"verbose_name\":null,\"warning_markdown\":null},\"aggregate\":\"MAX\",\"sqlExpression\"\
+  :null,\"datasourceWarning\":false,\"hasCustomLabel\":true,\"label\":\"Checks, min\
+  \ ago\",\"optionName\":\"metric_x7g5ronv848_siqcioyph3\"},false]],\"annotation_layers\"\
+  :[],\"row_limit\":10000,\"series_limit\":0,\"group_others_when_limit_reached\":false,\"\
+  order_desc\":true,\"url_params\":{},\"custom_params\":{},\"custom_form_data\":{},\"\
+  post_processing\":[],\"time_offsets\":[]}],\"form_data\":{\"datasource\":\"3__table\"\
+  ,\"viz_type\":\"table\",\"matrixify_enable\":false,\"matrixify_mode_columns\":\"\
+  disabled\",\"matrixify_dimension_selection_mode_columns\":\"members\",\"matrixify_dimension_columns\"\
+  :{\"dimension\":\"\",\"values\":[]},\"matrixify_topn_value_columns\":10,\"matrixify_all_sort_by_columns\"\
+  :\"a_to_z\",\"matrixify_topn_order_columns\":true,\"matrixify_show_column_headers\"\
+  :true,\"matrixify_fit_columns_dynamically\":true,\"matrixify_mode_rows\":\"disabled\"\
+  ,\"matrixify_dimension_selection_mode_rows\":\"members\",\"matrixify_dimension_rows\"\
+  :{\"dimension\":\"\",\"values\":[]},\"matrixify_topn_value_rows\":10,\"matrixify_all_sort_by_rows\"\
+  :\"a_to_z\",\"matrixify_topn_order_rows\":true,\"matrixify_show_row_labels\":true,\"\
+  matrixify_row_height\":300,\"matrixify_charts_per_row\":3,\"matrixify_cell_title_template\"\
+  :\"\",\"query_mode\":\"aggregate\",\"groupby\":[],\"time_grain_sqla\":\"P1D\",\"\
+  temporal_columns_lookup\":{},\"metrics\":[{\"expressionType\":\"SIMPLE\",\"column\"\
+  :{\"advanced_data_type\":null,\"certification_details\":null,\"certified_by\":null,\"\
+  column_name\":\"minutes_since_check\",\"description\":null,\"expression\":null,\"\
+  filterable\":true,\"groupby\":true,\"id\":35,\"is_certified\":false,\"is_dttm\"\
+  :false,\"python_date_format\":null,\"type\":\"Nullable(Int64)\",\"type_generic\"\
+  :0,\"uuid\":\"77743b01-1cf3-4e6a-88ff-232a1628338e\",\"verbose_name\":null,\"warning_markdown\"\
+  :null},\"aggregate\":\"MAX\",\"sqlExpression\":null,\"datasourceWarning\":false,\"\
+  hasCustomLabel\":true,\"label\":\"Checks, min ago\",\"optionName\":\"metric_x7g5ronv848_siqcioyph3\"\
+  },{\"expressionType\":\"SIMPLE\",\"column\":{\"advanced_data_type\":null,\"certification_details\"\
+  :null,\"certified_by\":null,\"column_name\":\"minutes_since_load\",\"description\"\
+  :null,\"expression\":null,\"filterable\":true,\"groupby\":true,\"id\":37,\"is_certified\"\
+  :false,\"is_dttm\":false,\"python_date_format\":null,\"type\":\"Nullable(Int64)\"\
+  ,\"type_generic\":0,\"uuid\":\"197fdf0c-0f39-4c75-8ff1-a056b5119d5b\",\"verbose_name\"\
+  :null,\"warning_markdown\":null},\"aggregate\":\"MAX\",\"sqlExpression\":null,\"\
+  datasourceWarning\":false,\"hasCustomLabel\":true,\"label\":\"Data load, min ago\"\
+  ,\"optionName\":\"metric_kkfkhdufof_bxmckmtpd68\"}],\"all_columns\":[],\"percent_metrics\"\
+  :[],\"adhoc_filters\":[],\"order_by_cols\":[],\"order_desc\":true,\"server_pagination\"\
+  :false,\"server_page_length\":10,\"row_limit\":10000,\"percent_metric_calculation\"\
+  :\"row_limit\",\"show_totals\":false,\"table_timestamp_format\":\"smart_date\",\"\
+  include_search\":false,\"allow_rearrange_columns\":false,\"allow_render_html\":true,\"\
+  show_cell_bars\":true,\"align_pn\":false,\"color_pn\":true,\"comparison_color_enabled\"\
+  :false,\"comparison_color_scheme\":\"Green\",\"conditional_formatting\":[{\"column\"\
+  :\"Checks, min ago\",\"colorScheme\":\"colorSuccess\",\"columnFormatting\":\"Checks,\
+  \ min ago\",\"objectFormatting\":\"BACKGROUND_COLOR\",\"useGradient\":true,\"operator\"\
+  :\"\u2264\",\"targetValue\":15},{\"column\":\"Checks, min ago\",\"colorScheme\"\
+  :\"colorWarning\",\"columnFormatting\":\"Checks, min ago\",\"objectFormatting\"\
+  :\"BACKGROUND_COLOR\",\"useGradient\":true,\"targetValueLeft\":\"15\",\"operator\"\
+  :\"< x \u2264\",\"targetValueRight\":\"30\"},{\"column\":\"Checks, min ago\",\"\
+  colorScheme\":\"colorError\",\"columnFormatting\":\"Checks, min ago\",\"objectFormatting\"\
+  :\"BACKGROUND_COLOR\",\"useGradient\":true,\"operator\":\">\",\"targetValue\":30},{\"\
+  column\":\"Data load, min ago\",\"colorScheme\":\"colorSuccess\",\"columnFormatting\"\
+  :\"Data load, min ago\",\"objectFormatting\":\"BACKGROUND_COLOR\",\"useGradient\"\
+  :true,\"operator\":\"\u2264\",\"targetValue\":15},{\"column\":\"Data load, min ago\"\
+  ,\"colorScheme\":\"colorWarning\",\"columnFormatting\":\"Data load, min ago\",\"\
+  objectFormatting\":\"BACKGROUND_COLOR\",\"useGradient\":true,\"targetValueLeft\"\
+  :\"15\",\"operator\":\"< x \u2264\",\"targetValueRight\":\"30\"},{\"column\":\"\
+  Data load, min ago\",\"colorScheme\":\"colorError\",\"columnFormatting\":\"Data\
+  \ load, min ago\",\"objectFormatting\":\"BACKGROUND_COLOR\",\"useGradient\":true,\"\
+  operator\":\">\",\"targetValue\":30}],\"comparison_type\":\"values\",\"extra_form_data\"\
+  :{},\"dashboards\":[1],\"force\":false,\"result_format\":\"json\",\"result_type\"\
+  :\"full\"},\"result_format\":\"json\",\"result_type\":\"full\"}"
+cache_timeout: null
+uuid: 56ccdd2e-5c9d-457a-ae6b-5d951d96d2b0
+version: 1.0.0
+dataset_uuid: 95e4be2b-cb8b-491c-99b8-cad85c3d3ca6
