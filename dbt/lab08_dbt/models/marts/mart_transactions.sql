@@ -3,11 +3,17 @@
 {{ config(order_by='(tx_date, created_at, transaction_id)') }}
 
 with closed_days as (
-    -- день D закрыт, когда загружен файл отмен за D+1 (БТ, раздел 4.6).
-    -- Второе условие (сверка без FAIL) добавим вместе со слоем качества.
+    -- день D закрыт, когда загружен файл отмен за D+1 и проверки за день D прошли без FAIL
+    -- (БТ, раздел 4.6)
     select distinct toDate(slot) - 1 as closed_date
     from {{ source('stg', 'stg_cancellations') }}
     where source = 's3'
+),
+
+failed_days as (
+    select distinct day as failed_date
+    from {{ ref('dq_daily') }}
+    where status = 'FAIL'
 ),
 
 promos as (
@@ -27,7 +33,8 @@ select
     concat(toString(toDayOfWeek(t.created_at)), ' ',
            arrayElement(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
                         toDayOfWeek(t.created_at)))                     as weekday,
-    toUInt8(t.tx_date in (select closed_date from closed_days))         as is_day_closed,
+    toUInt8(t.tx_date in (select closed_date from closed_days)
+            and t.tx_date not in (select failed_date from failed_days))  as is_day_closed,
 
     -- измерения для фильтров и группировок
     t.user_id,
