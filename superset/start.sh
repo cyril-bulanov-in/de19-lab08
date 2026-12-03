@@ -11,10 +11,21 @@ superset init
 
 # дашборд из репозитория (распакованный экспорт в superset/dashboards/lab08/).
 # Импорт перезаписывает объекты по UUID: источник правды — файлы, правки в UI надо экспортировать.
-# Импорт идет до set-database-uri: в экспорте пароль замаскирован, следующий шаг его восстанавливает.
+# В экспорте пароль замаскирован, а на чистой базе Superset без пароля не импортирует подключение.
+# Поэтому собираем архив из копии и дописываем пароль из .env в копию (в репозиторий он не попадает).
+# Ошибка импорта не роняет Superset: веб-интерфейс поднимется, причина будет в логе.
 if [ -d /app/lab08/dashboards/lab08 ]; then
-    python -c "import shutil; shutil.make_archive('/tmp/lab08_dashboards', 'zip', '/app/lab08/dashboards', 'lab08')"
-    superset import-dashboards --path /tmp/lab08_dashboards.zip --username "$SUPERSET_ADMIN_USER"
+    python - <<'PY'
+import json, os, pathlib, shutil
+tmp = pathlib.Path('/tmp/lab08_import')
+shutil.rmtree(tmp, ignore_errors=True)
+shutil.copytree('/app/lab08/dashboards/lab08', tmp / 'lab08')
+for f in (tmp / 'lab08' / 'databases').glob('*.yaml'):
+    f.write_text(f.read_text() + 'password: ' + json.dumps(os.environ['LAB08_CH_PASSWORD']) + '\n')
+shutil.make_archive('/tmp/lab08_dashboards', 'zip', tmp, 'lab08')
+PY
+    superset import-dashboards --path /tmp/lab08_dashboards.zip --username "$SUPERSET_ADMIN_USER" \
+        || echo "lab08: импорт дашборда не удался, подробности выше"
 fi
 
 # подключение к ClickHouse: пароль берется из .env и в репозиторий не попадает
