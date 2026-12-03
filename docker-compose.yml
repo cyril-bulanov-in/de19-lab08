@@ -49,10 +49,11 @@ services:
       - minio_data:/data
     restart: unless-stopped
 
-  # раскладывает data/sample по структуре бакета (одноразовый)
+  # раскладывает data/sample по структуре бакета (одноразовый).
+  # --empty-slots create: файл на каждый слот, даже без транзакций (как ожидаем от источника)
   demo-data:
     image: python:3.10-slim
-    command: ["python", "/tools/split_sample.py", "--sample", "/sample", "--out", "/bucket/tree"]
+    command: ["python", "/tools/split_sample.py", "--sample", "/sample", "--out", "/bucket/tree", "--empty-slots", "create"]
     volumes:
       - ./tools:/tools:ro
       - ./data/sample:/sample:ro
@@ -91,6 +92,7 @@ services:
     environment:
       _AIRFLOW_DB_MIGRATE: "true"
       _AIRFLOW_WWW_USER_CREATE: "true"
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "false"
       LAB08_CH_HOST: clickhouse
       LAB08_CH_NATIVE_PORT: 9000
       LAB08_CH_HTTP_PORT: 8123

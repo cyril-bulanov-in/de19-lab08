@@ -1,0 +1,20 @@
+version: 2
+
+models:
+  - name: dq_daily
+    description: Проверки качества данных по дням (БТ-08), одна строка = день × проверка.
+    columns:
+      - name: day
+        tests: [not_null]
+      - name: check_name
+        tests: [not_null]
+      - name: status
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['OK', 'WARN', 'FAIL']
+
+  - name: dq_freshness
+    description: >
+      View: сколько минут назад были проверки (жив ли Airflow) и загрузка (жив ли источник).
+      Считается при каждом запросе.
