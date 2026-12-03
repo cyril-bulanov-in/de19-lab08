@@ -12,7 +12,7 @@ models:
         tests:
           - accepted_values:
               arguments:
-                values: ['OK', 'WARN', 'FAIL']
+                values: ['OK', 'INFO', 'WARN', 'FAIL']
 
   - name: dq_freshness
     description: >

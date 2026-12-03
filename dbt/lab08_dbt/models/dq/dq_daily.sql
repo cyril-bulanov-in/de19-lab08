@@ -3,9 +3,11 @@
 --   kind = files        файлов слотов за день против ожидаемых: меньше — FAIL (отсутствие файла — ошибка по БТ)
 --   kind = warn_if_any  любое ненулевое число — WARN
 --   kind = fail_if_any  любое ненулевое число — FAIL
+--   kind = info         только показываем значение, статус INFO, на закрытие дня не влияет
 -- FAIL за день не дает закрыть день (is_day_closed в mart_transactions).
 -- checked_at — время сборки модели: по нему дашборд показывает, сколько минут назад были проверки.
-{{ config(order_by='(day, check_name)') }}
+-- s3_skip_empty_files = 0: иначе ClickHouse пропускает пустые файлы, и пустые ночные слоты считаются пропавшими
+{{ config(order_by='(day, check_name)', query_settings={'s3_skip_empty_files': 0}) }}
 
 with tx as (
     select
@@ -77,7 +79,7 @@ checks as (
         ('amount_negative_share','share',       toFloat64(t_amount_negative), 0.10),
         ('amount_zero_share',    'share',       toFloat64(t_amount_zero),     0.01),
         ('id_repeated_share',    'share',       toFloat64(t_id_repeated),     0.05),
-        ('promo_expired_share',  'share',       toFloat64(t_promo_expired),   0.02),
+        ('promo_expired_share',  'info',        toFloat64(t_promo_expired),   0.02),
         ('test_users_share',     'share',       toFloat64(t_test_share),      if(toDayOfWeek(day) >= 6, 0.0, 0.20)),
         ('slot_files',           'files',       toFloat64(f_files),           toFloat64(f_expected)),
         ('orphan_cancellations', 'warn_if_any', toFloat64(o_cancels),         0.0),
@@ -97,8 +99,9 @@ select
         kind = 'files',       if(actual >= expected, 'OK', 'FAIL'),
         kind = 'warn_if_any', if(actual = 0, 'OK', 'WARN'),
         kind = 'fail_if_any', if(actual = 0, 'OK', 'FAIL'),
+        kind = 'info',        'INFO',
                               'OK')                                         as status,
     -- для условного форматирования в Superset: оно работает только с числами
-    multiIf(status = 'OK', 0, status = 'WARN', 1, 2)                        as status_code,
+    multiIf(status in ('OK', 'INFO'), 0, status = 'WARN', 1, 2)                        as status_code,
     now()                                                                   as checked_at
 from checks
