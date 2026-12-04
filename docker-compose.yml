@@ -126,6 +126,10 @@ services:
     image: ghcr.io/cyril-bulanov-in/de19-lab08-superset:${LAB08_IMAGE_TAG:-latest}
     build: ./superset
     env_file: .env
+    # внутри контейнера Superset всегда слушает 8088. Явно, потому что его скрипт запуска
+    # берет порт из SUPERSET_PORT, и такая переменная в .env сломала бы проброс порта
+    environment:
+      SUPERSET_PORT: "8088"
     command: ["bash", "/app/lab08/start.sh"]
     ports:
       - "${SUPERSET_UI_PORT:-18088}:8088"

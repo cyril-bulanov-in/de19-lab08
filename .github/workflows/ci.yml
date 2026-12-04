@@ -126,12 +126,13 @@ jobs:
         run: |
           docker compose --profile demo ps -a
           docker compose --profile demo logs --tail=200
-          mkdir -p artifacts
-          docker compose cp airflow:/opt/airflow/logs artifacts/airflow-logs || true
+          docker compose cp airflow:/opt/airflow/logs airflow-logs || true
+          tar czf airflow-logs.tar.gz airflow-logs || true
 
+      # архивом: в путях логов Airflow есть двоеточия, а artifact их не принимает
       - name: Upload Airflow logs
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: airflow-logs
-          path: artifacts/
+          path: airflow-logs.tar.gz
