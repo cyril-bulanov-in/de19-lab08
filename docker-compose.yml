@@ -3,8 +3,9 @@
 #   docker compose up -d
 #
 # Источники задаются в .env: боевой бакет S3 и топик Kafka курса.
-# Демо-режим без внешних источников: LAB08_S3_URL на MinIO внутри стека (сэмпл)
-# и пустой LAB08_KAFKA_BROKERS.
+# Демо-режим без внешних источников (MinIO с сэмплом курса внутри стека):
+#   в .env LAB08_S3_URL=http://minio:9000/npl-de-lab08-2026/ и пустой LAB08_KAFKA_BROKERS,
+#   запуск: docker compose --profile demo up -d
 # Порты на хосте сдвинуты (18123, 19000, ...): на сервере курса стандартные уже заняты.
 
 name: lab08
@@ -37,9 +38,12 @@ services:
     restart: unless-stopped
 
   # --- Демо-источник S3: MinIO с данными сэмпла --------------------------------
+  # Профиль demo: по умолчанию эти сервисы не запускаются (работаем с боевым бакетом).
+  # Оставлены на случай недоступности боевого источника и для проверки с нуля.
 
   # образ собирается локально из minio/Dockerfile (готовых образов MinIO больше нет)
   minio:
+    profiles: [demo]
     image: lab08-minio:local
     build: ./minio
     command: server /data --console-address :9001
@@ -56,6 +60,7 @@ services:
   # раскладывает data/sample по структуре бакета (одноразовый).
   # --empty-slots create: файл на каждый слот, даже без транзакций (как ожидаем от источника)
   demo-data:
+    profiles: [demo]
     image: python:3.10-slim
     command: ["python", "/tools/split_sample.py", "--sample", "/sample", "--out", "/bucket/tree", "--empty-slots", "create"]
     volumes:
@@ -65,6 +70,7 @@ services:
 
   # создает бакет с публичным чтением и заливает в него сэмпл (одноразовый)
   minio-init:
+    profiles: [demo]
     image: lab08-minio:local
     build: ./minio
     depends_on:

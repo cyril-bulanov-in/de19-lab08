@@ -15,5 +15,6 @@ dbt/**/.user.yml
 
 # прочее
 .DS_Store
+.idea/
 *.log
 .ipynb_checkpoints/
