@@ -6,7 +6,8 @@ from pathlib import Path
 import clickhouse_connect
 from airflow import DAG
 from airflow.operators.python import PythonOperator
-from cosmos import DbtTaskGroup, ExecutionConfig, ProfileConfig, ProjectConfig
+from cosmos import DbtTaskGroup, ExecutionConfig, ProfileConfig, ProjectConfig, RenderConfig
+from cosmos.constants import TestBehavior
 
 SQL_FILE = Path(__file__).parent / "sql" / "load_staging.sql"
 DBT_DIR = os.environ["LAB08_DBT_PROJECT_DIR"]
@@ -49,6 +50,9 @@ with DAG(
     dag_id="lab08_pipeline",
     schedule="*/10 * * * *",
     start_date=datetime(2026, 12, 1),
+    # прогоны не накладываются: пока идет текущий, следующий не запускается. Пропущенные
+    # за это время интервалы не догоняются (catchup=False), после окончания стартует один
+    # прогон. Данные не теряются: загрузка сверяет S3 со staging, а не берет окно времени
     catchup=False,
     max_active_runs=1,
 ) as dag:
@@ -64,6 +68,9 @@ with DAG(
             profiles_yml_filepath=f"{DBT_DIR}/profiles.yml",
         ),
         execution_config=ExecutionConfig(dbt_executable_path=DBT_EXE),
+        # модель и ее тесты — одна задача (dbt build): dbt запускается вдвое реже,
+        # а в гриде по-прежнему видно каждую модель
+        render_config=RenderConfig(test_behavior=TestBehavior.BUILD),
     )
 
     load >> dbt
