@@ -4,19 +4,14 @@
 -- Одно правило для всех файлов: файл нужно (пере)загрузить, если его размер в S3
 -- не совпадает с числом загруженных из него байт (view v_s3_files, is_synced = 0).
 -- Так ловятся новые файлы, загруженные не полностью и измененные после загрузки.
--- Порядок: 1) составляем список таких файлов один раз на прогон (load_queue)
---          2) удаляем из staging их старые строки, если были
---          3) загружаем файлы целиком.
+--
+-- Списки таких файлов загрузчик (lab08_pipeline.py) получает из v_s3_files одним запросом
+-- и подставляет вместо %(вид)s. Если файлов этого вида нет, запросы вида пропускаются.
+-- Для каждого вида: сначала удаляем старые строки файлов, если были, потом грузим файлы целиком.
 
--- 1. Список файлов на загрузку (таблица в памяти, пересоздается каждый прогон)
-DROP TABLE IF EXISTS lab08.load_queue;
-
-CREATE TABLE lab08.load_queue ENGINE = Memory AS
-SELECT kind, path FROM lab08.v_s3_files WHERE is_synced = 0 AND kind != 'other';
-
--- 2-3. Транзакции: слот — из пути файла
+-- Транзакции: слот — из пути файла
 DELETE FROM lab08.stg_transactions
-WHERE source = 's3' AND source_ref IN (SELECT path FROM lab08.load_queue WHERE kind = 'transactions');
+WHERE source = 's3' AND source_ref IN %(transactions)s;
 
 INSERT INTO lab08.stg_transactions (raw, source, slot, source_ref)
 SELECT
@@ -25,48 +20,42 @@ SELECT
                       replaceAll(extract(_path, 'slot=([0-9]{2}-[0-9]{2})'), '-', ':'), ':00'), 'UTC'),
     _path
 FROM lab08.src_transactions
-WHERE _path IN (SELECT path FROM lab08.load_queue WHERE kind = 'transactions');
+WHERE _path IN %(transactions)s;
 
 -- Отмены: дневной файл дописывается в течение дня, его размер меняется, и он перезагружается
 DELETE FROM lab08.stg_cancellations
-WHERE source = 's3' AND source_ref IN (SELECT path FROM lab08.load_queue WHERE kind = 'cancellations');
+WHERE source = 's3' AND source_ref IN %(cancellations)s;
 
 INSERT INTO lab08.stg_cancellations (raw, source, slot, source_ref)
 SELECT line, 's3',
        toDateTime(concat(extract(_path, 'day=([0-9]{4}-[0-9]{2}-[0-9]{2})'), ' 00:00:00'), 'UTC'),
        _path
 FROM lab08.src_cancellations
-WHERE _path IN (SELECT path FROM lab08.load_queue WHERE kind = 'cancellations');
+WHERE _path IN %(cancellations)s;
 
 -- Курсы: так же, как отмены
 DELETE FROM lab08.stg_exchange_rates
-WHERE source = 's3' AND source_ref IN (SELECT path FROM lab08.load_queue WHERE kind = 'exchange_rates');
+WHERE source = 's3' AND source_ref IN %(exchange_rates)s;
 
 INSERT INTO lab08.stg_exchange_rates (raw, source, slot, source_ref)
 SELECT line, 's3',
        toDateTime(concat(extract(_path, 'day=([0-9]{4}-[0-9]{2}-[0-9]{2})'), ' 00:00:00'), 'UTC'),
        _path
 FROM lab08.src_exchange_rates
-WHERE _path IN (SELECT path FROM lab08.load_queue WHERE kind = 'exchange_rates');
+WHERE _path IN %(exchange_rates)s;
 
 -- Справочники: то же правило, обычно загружаются один раз
-DELETE FROM lab08.stg_users
-WHERE source_ref IN (SELECT path FROM lab08.load_queue WHERE kind = 'users');
+DELETE FROM lab08.stg_users WHERE source_ref IN %(users)s;
 
 INSERT INTO lab08.stg_users (raw, source_ref)
-SELECT line, _path FROM lab08.src_users
-WHERE _path IN (SELECT path FROM lab08.load_queue WHERE kind = 'users');
+SELECT line, _path FROM lab08.src_users WHERE _path IN %(users)s;
 
-DELETE FROM lab08.stg_test_users
-WHERE source_ref IN (SELECT path FROM lab08.load_queue WHERE kind = 'test_users');
+DELETE FROM lab08.stg_test_users WHERE source_ref IN %(test_users)s;
 
 INSERT INTO lab08.stg_test_users (raw, source_ref)
-SELECT line, _path FROM lab08.src_test_users
-WHERE _path IN (SELECT path FROM lab08.load_queue WHERE kind = 'test_users');
+SELECT line, _path FROM lab08.src_test_users WHERE _path IN %(test_users)s;
 
-DELETE FROM lab08.stg_promo_codes
-WHERE source_ref IN (SELECT path FROM lab08.load_queue WHERE kind = 'promo_codes');
+DELETE FROM lab08.stg_promo_codes WHERE source_ref IN %(promo_codes)s;
 
 INSERT INTO lab08.stg_promo_codes (raw, source_ref)
-SELECT line, _path FROM lab08.src_promo_codes
-WHERE _path IN (SELECT path FROM lab08.load_queue WHERE kind = 'promo_codes');
+SELECT line, _path FROM lab08.src_promo_codes WHERE _path IN %(promo_codes)s;

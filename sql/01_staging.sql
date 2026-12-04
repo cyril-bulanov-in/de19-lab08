@@ -171,7 +171,9 @@ ORDER BY row_hash;
 -- is_synced = 1: файл загружен полностью и не менялся. Иначе загрузчик его
 -- (пере)загружает: новый, недогруженный или измененный после загрузки.
 -- Последняя строка файла может быть без перевода строки, отсюда разница 0 или -1.
--- Читать с SETTINGS s3_skip_empty_files = 0.
+-- Читать с SETTINGS s3_skip_empty_files = 0 и без WHERE по колонкам view: ClickHouse 26.9
+-- падает (SIZES_OF_COLUMNS_DOESNT_MATCH), если фильтр по списку файлов S3 проталкивается
+-- вниз. Фильтровать уже полученный результат (это делает загрузчик) или через countIf.
 -- -----------------------------------------------------------------------------
 CREATE VIEW lab08.v_s3_files AS
 WITH
@@ -190,7 +192,7 @@ loaded AS (
     SELECT source_ref, sum(raw_bytes) + count() FROM lab08.stg_promo_codes GROUP BY source_ref
 ),
 files AS (
-    SELECT _path AS f_path, toInt64(ifNull(_size, 0)) AS f_bytes FROM lab08.src_files
+    SELECT path AS f_path, toInt64(ifNull(bytes, 0)) AS f_bytes FROM lab08.src_files
 )
 SELECT
     -- вид файла — по тем же шаблонам путей, что у таблиц src_* (от корня бакета).

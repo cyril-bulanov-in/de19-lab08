@@ -13,6 +13,8 @@
 -- Виртуальная колонка _path — путь к файлу, из него берем слот и день.
 -- src_files — список всех файлов бакета с размерами (формат One: одна строка на файл,
 -- содержимое не читается). По нему загрузчик решает, какие файлы (пере)загрузить.
+-- Это представление, а не таблица: путь и размер файла у S3 — виртуальные колонки
+-- (_path, _size), их не видно в SELECT *, а здесь они обычные колонки path и bytes.
 -- =============================================================================
 
 CREATE DATABASE IF NOT EXISTS lab08;
@@ -43,7 +45,8 @@ ENGINE = S3('${LAB08_S3_URL}reference/test_users.jsonl', NOSIGN, 'LineAsString')
 CREATE TABLE lab08.src_promo_codes (line String)
 ENGINE = S3('${LAB08_S3_URL}reference/promo_codes.jsonl', NOSIGN, 'LineAsString');
 
--- список файлов: ** — все файлы бакета рекурсивно; читать с SETTINGS s3_skip_empty_files = 0,
+-- список файлов: ** — все файлы бакета рекурсивно. Читать с SETTINGS s3_skip_empty_files = 0,
 -- иначе пустые файлы в список не попадут
-CREATE TABLE lab08.src_files (dummy UInt8)
-ENGINE = S3('${LAB08_S3_URL}**', NOSIGN, 'One');
+CREATE VIEW lab08.src_files AS
+SELECT _path AS path, _size AS bytes
+FROM s3('${LAB08_S3_URL}**', NOSIGN, 'One');

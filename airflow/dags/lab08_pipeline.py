@@ -11,25 +11,38 @@ from cosmos import DbtTaskGroup, ExecutionConfig, ProfileConfig, ProjectConfig
 SQL_FILE = Path(__file__).parent / "sql" / "load_staging.sql"
 DBT_DIR = os.environ["LAB08_DBT_PROJECT_DIR"]
 DBT_EXE = os.environ["LAB08_DBT_EXECUTABLE"]
+KINDS = ("transactions", "cancellations", "exchange_rates", "users", "test_users", "promo_codes")
 
 
 def load_staging():
-    """Выполняет запросы из load_staging.sql по одному и пишет в лог, сколько файлов загрузили."""
+    """Грузит из S3 в staging файлы, которые не сходятся по размеру: новые, недогруженные, измененные."""
     client = clickhouse_connect.get_client(
         host=os.environ["LAB08_CH_HOST"],
         port=int(os.environ["LAB08_CH_HTTP_PORT"]),
         username=os.environ["LAB08_CH_USER"],
         password=os.environ["LAB08_CH_PASSWORD"],
-        # иначе ClickHouse не видит пустые файлы S3 и сверка размеров врет
-        settings={"s3_skip_empty_files": 0},
+        # при первой загрузке в запрос подставляются тысячи путей
+        settings={"max_query_size": 50_000_000},
     )
+
+    # сверка всех файлов бакета одним запросом. Без WHERE: фильтр по списку файлов S3
+    # роняет ClickHouse 26.9 (SIZES_OF_COLUMNS_DOESNT_MATCH), поэтому фильтруем здесь
+    rows = client.query("SELECT kind, path, is_synced FROM lab08.v_s3_files SETTINGS s3_skip_empty_files = 0")
+    todo = {kind: [] for kind in KINDS}
+    for kind, path, is_synced in rows.result_rows:
+        if kind in todo and not is_synced:
+            todo[kind].append(path)
+    print("файлов к загрузке:", {kind: len(paths) for kind, paths in todo.items()})
+
+    # запросы из load_staging.sql: в каждом есть %(вид)s, вместо него подставляется список файлов
     for statement in SQL_FILE.read_text().split(";"):
         code = "\n".join(line for line in statement.splitlines() if not line.strip().startswith("--")).strip()
-        if code:
+        if not code:
+            continue
+        kind = next(k for k in KINDS if f"%({k})s" in code)
+        if todo[kind]:
             print(code.splitlines()[0])
-            client.command(code)
-    queue = client.query("SELECT kind, count() FROM lab08.load_queue GROUP BY kind ORDER BY kind")
-    print("загружено файлов:", queue.result_rows or "ничего нового")
+            client.command(code, parameters={kind: tuple(todo[kind])})
 
 
 with DAG(

@@ -44,13 +44,14 @@ tx as (
 ),
 
 files as (
-    -- список файлов бакета со сверкой размеров (view v_s3_files). Пустые файлы тоже в списке
+    -- сверка файлов бакета (view v_s3_files). Без WHERE по view: фильтр по списку файлов S3
+    -- роняет ClickHouse 26.9, поэтому только countIf. Чужие файлы ('other') не считаются
     select
-        toDate(extract(path, 'day=([0-9]{4}-[0-9]{2}-[0-9]{2})'))          as f_day,
+        toDate(ifNull(toDateOrNull(extract(path, 'day=([0-9]{4}-[0-9]{2}-[0-9]{2})')), 0)) as f_day,
         countIf(kind = 'transactions')                                      as f_files,
-        countIf(is_synced = 0)                                              as f_unsynced
+        countIf(kind in ('transactions', 'cancellations', 'exchange_rates') and is_synced = 0)
+                                                                            as f_unsynced
     from {{ source('stg', 'v_s3_files') }}
-    where kind in ('transactions', 'cancellations', 'exchange_rates')
     group by f_day
 ),
 
@@ -64,7 +65,7 @@ orphans as (
 days as (
     select t_day as day from tx
     union distinct
-    select f_day as day from files
+    select f_day as day from files where f_files > 0 or f_unsynced > 0
 ),
 
 wide as (
