@@ -37,6 +37,25 @@ echo <PAT с read:packages> | docker login ghcr.io -u <логин> --password-st
 
 Собрать локально вместо GHCR: `docker compose build airflow`.
 
+## Как вносить изменения на сервере
+
+Папки с DAG'ами и проектом dbt примонтированы в контейнер Airflow, поэтому код обновляется через `git pull`, без пересборки образа.
+
+- **Правка DAG'а или моделей dbt** — `git pull` в момент, когда не идет ни один прогон. Новая логика моделей действует на пересчитываемые дни (сегодня, вчера и дни с новыми данными).
+- **Изменение схемы таблиц** (SQL в `sql/`), **изменение колонок инкрементальных моделей** или **полный пересчет** — только на паузе DAG'а:
+  1. `docker compose exec airflow airflow dags pause lab08_pipeline`
+  2. Дождаться, пока в гриде Airflow не останется работающих прогонов: пауза не останавливает уже идущий прогон.
+  3. `git pull` и нужное действие.
+  4. `docker compose exec airflow airflow dags unpause lab08_pipeline`
+
+Прогоны DAG'а между собой не пересекаются (`max_active_runs=1`), а ручные действия Airflow не видит. Пересоздание таблицы staging посреди загрузки теряет загружаемые строки до следующего прогона.
+
+Полный пересчет dbt — после изменения логики моделей, справочников или колонок инкрементальных моделей:
+
+```bash
+docker compose exec airflow bash -c "cd /opt/airflow/dbt/lab08_dbt && /opt/airflow/dbt_venv/bin/dbt run --full-refresh --target-path /tmp/dbt_target --log-path /tmp/dbt_logs"
+```
+
 ## Слои данных
 
 ```
