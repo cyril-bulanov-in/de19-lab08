@@ -12,9 +12,23 @@
 --                 (раньше топик уже очищен по сроку хранения, и это не ошибка)
 -- checked_at — время сборки модели: по нему дашборд показывает, сколько минут назад были проверки.
 -- s3_skip_empty_files = 0: иначе ClickHouse пропускает пустые файлы, и пустые слоты считаются пропавшими
-{{ config(order_by='(day, check_name)', query_settings={'s3_skip_empty_files': 0}) }}
+-- Инкрементальная: пересчитываются только дни из changed_days() (macros/changed_days.sql),
+-- каждый такой день заменяется целиком (insert_overwrite: партиция = день).
+-- Время прошлой сборки берется из checked_at.
+{{ config(
+    materialized='incremental',
+    incremental_strategy='insert_overwrite',
+    partition_by='day',
+    order_by='(day, check_name)',
+    query_settings={'s3_skip_empty_files': 0}
+) }}
 
-with stream as (
+with
+{% if is_incremental() %}
+changed as ({{ changed_days('checked_at') }}),
+{% endif %}
+
+stream as (
     select min(created_at) + interval 1 hour as s_start, count() as s_n
     from {{ ref('core_transactions') }}
     where in_stream = 1
@@ -40,6 +54,9 @@ tx as (
                 and (select s_n from stream) > 0
                 and created_at >= (select s_start from stream))             as t_batch_only
     from {{ ref('core_transactions') }}
+    {% if is_incremental() %}
+    where tx_date in (select d from changed)
+    {% endif %}
     group by tx_date
 ),
 
@@ -63,9 +80,14 @@ orphans as (
 ),
 
 days as (
-    select t_day as day from tx
-    union distinct
-    select f_day as day from files where f_files > 0 or f_unsynced > 0
+    select day from (
+        select t_day as day from tx
+        union distinct
+        select f_day as day from files where f_files > 0 or f_unsynced > 0
+    )
+    {% if is_incremental() %}
+    where day in (select d from changed)
+    {% endif %}
 ),
 
 wide as (

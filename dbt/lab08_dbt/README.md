@@ -1,7 +1,5 @@
 # lab08_dbt — ядро (серебряный слой)
 
-Черновик, еще не запускался.
-
 ## Модели
 
 | Модель | Одна строка = | Ключ | Что делает |
@@ -15,7 +13,15 @@
 
 Порядок: `int_transactions` → `core_cancellations` → `core_transactions`; справочники и курсы независимы.
 
-Все модели — `table`, пересчитываются целиком при каждом запуске (на наших объемах это секунды).
+`int_transactions`, `core_transactions`, `mart_transactions` и `dq_daily` — инкрементальные: каждый прогон пересчитывает только дни, которых коснулись новые строки staging, плюс всегда сегодня и вчера (макрос `macros/changed_days.sql`). День — партиция таблицы, пересчитанный день заменяется целиком (`insert_overwrite`). Остальные модели маленькие и пересобираются целиком.
+
+Полный пересчет всех дней (после изменения логики или справочников) — вручную, на паузе DAG:
+
+```bash
+docker compose exec airflow bash -c "cd /opt/airflow/dbt/lab08_dbt && /opt/airflow/dbt_venv/bin/dbt run --full-refresh --target-path /tmp/dbt_target --log-path /tmp/dbt_logs"
+```
+
+`--target-path` и `--log-path` нужны потому, что папка проекта смонтирована в контейнер только для чтения.
 
 ## Запуск
 

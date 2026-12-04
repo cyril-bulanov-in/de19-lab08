@@ -3,6 +3,7 @@
 -- (original_transaction_id = transaction_id и refund_amount = amount).
 -- Если подходящих транзакций несколько, берем последнюю из совершенных до отмены
 -- и ставим флаг dq_ambiguous_match. Если ни одной — отмена «без пары» (is_orphan).
+-- Пересобирается целиком при каждом прогоне: отмен в десятки раз меньше, чем транзакций.
 {{ config(order_by='cancellation_id') }}
 
 with s as (
@@ -39,7 +40,13 @@ candidates as (
         -- cancelled_at записан с точностью до минуты, поэтому сравниваем с запасом в минуту
         toUInt8(t.created_at <= c.c_cancelled_at + interval 1 minute) as m_before_cancel
     from c
-    inner join {{ ref('int_transactions') }} as t
+    inner join (
+        -- только транзакции с id из отмен: правая часть JOIN держится в памяти,
+        -- поэтому не тащим туда всю таблицу транзакций
+        select transaction_id, amount, created_at
+        from {{ ref('int_transactions') }}
+        where transaction_id in (select c_original_transaction_id from c)
+    ) as t
         on  t.transaction_id = c.c_original_transaction_id
         and t.amount         = c.c_refund_amount
 ),

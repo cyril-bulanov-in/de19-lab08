@@ -6,15 +6,30 @@
 --     до самого первого курса — первый курс с флагом; направление курса — var('rate_divides')
 --   * отмена (4.6): по привязке из core_cancellations
 --   * флаги качества dq_*: строки не удаляются, а помечаются (БТ-08)
-{{ config(order_by='(tx_date, created_at, transaction_id)') }}
+-- Инкрементальная: пересчитываются только дни из changed_days() (macros/changed_days.sql),
+-- каждый такой день заменяется целиком (insert_overwrite: партиция = день).
+{{ config(
+    materialized='incremental',
+    incremental_strategy='insert_overwrite',
+    partition_by='tx_date',
+    order_by='(tx_date, created_at, transaction_id)'
+) }}
 
-with t as (
+with
+{% if is_incremental() %}
+changed as ({{ changed_days() }}),
+{% endif %}
+
+t as (
     select
         transaction_id, created_at, user_id, user_uuid, amount, currency,
         transaction_type, promo_code_id, status,
         in_batch, in_stream, taken_from, first_loaded_at,
         ifNull(toString(currency), '') as cur
     from {{ ref('int_transactions') }}
+    {% if is_incremental() %}
+    where toDate(created_at) in (select d from changed)
+    {% endif %}
 ),
 
 rates as (
@@ -54,12 +69,21 @@ cancels as (
         toUInt8(1)                                 as k_found
     from {{ ref('core_cancellations') }}
     where is_orphan = 0
+    {% if is_incremental() %}
+      and toDate(assumeNotNull(tx_created_at)) in (select d from changed)
+    {% endif %}
     group by original_transaction_id, tx_created_at
 ),
 
 repeated_ids as (
+    -- повтор id ищем по всей истории, а не только в пересчитываемых днях.
+    -- Ограничение инкремента: если повтор старого id придет сегодня, флаг получит только
+    -- сегодняшняя транзакция, старая — после полного пересчета
     select transaction_id as d_transaction_id, toUInt8(1) as d_found
     from {{ ref('int_transactions') }}
+    {% if is_incremental() %}
+    where transaction_id in (select transaction_id from t)
+    {% endif %}
     group by transaction_id
     having count() > 1
 ),
@@ -167,5 +191,6 @@ select
     in_batch,
     in_stream,
     taken_from,
-    first_loaded_at
+    first_loaded_at,
+    now()                                                             as built_at
 from computed

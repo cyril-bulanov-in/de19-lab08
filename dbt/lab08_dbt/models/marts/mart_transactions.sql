@@ -1,8 +1,20 @@
 -- Витрина для дашборда (БТ-01…04, 06, 07, 09…11): одна строка = одна транзакция ядра.
 -- Все определения метрик — здесь. Superset только суммирует и группирует.
-{{ config(order_by='(tx_date, created_at, transaction_id)') }}
+-- Инкрементальная: пересчитываются только дни из changed_days() (macros/changed_days.sql),
+-- каждый такой день заменяется целиком (insert_overwrite: партиция = день).
+{{ config(
+    materialized='incremental',
+    incremental_strategy='insert_overwrite',
+    partition_by='tx_date',
+    order_by='(tx_date, created_at, transaction_id)'
+) }}
 
-with closed_days as (
+with
+{% if is_incremental() %}
+changed as ({{ changed_days() }}),
+{% endif %}
+
+closed_days as (
     -- день D закрыт, когда загружен файл отмен за D+1 и проверки за день D прошли без FAIL
     -- (БТ, раздел 4.6)
     select distinct toDate(slot) - 1 as closed_date
@@ -63,6 +75,11 @@ select
     -- промокоды (БТ-04): использование = покупка с промокодом
     toUInt8(t.is_purchase = 1 and t.promo_code_id is not null and t.is_promo_expired = 0) as promo_use_in_time,
     toUInt8(t.is_purchase = 1 and t.promo_code_id is not null and t.is_promo_expired = 1) as promo_use_expired,
-    p.p_max_uses                                                        as promo_max_uses
+    p.p_max_uses                                                        as promo_max_uses,
+
+    now()                                                               as built_at
 from {{ ref('core_transactions') }} as t
 left join promos as p on p.p_promo_code_id = t.promo_code_id
+{% if is_incremental() %}
+where t.tx_date in (select d from changed)
+{% endif %}
