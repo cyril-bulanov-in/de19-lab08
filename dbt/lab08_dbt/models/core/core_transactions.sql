@@ -192,5 +192,6 @@ select
     in_stream,
     taken_from,
     first_loaded_at,
-    now()                                                             as built_at
+    -- водяной знак: до какой загрузки staging дошла сборка (macros/changed_days.sql)
+    {{ staging_loaded_at() }} as src_loaded_at
 from computed

@@ -1,33 +1,52 @@
--- Какие дни пересчитать в инкрементальных моделях (int_transactions, core_transactions,
--- mart_transactions, dq_daily). Возвращает запрос с одной колонкой d (Date, UTC).
+-- Инкрементальные модели (int_transactions, core_transactions, mart_transactions, dq_daily)
+-- пересчитывают только измененные дни. Здесь два макроса.
 --
--- Модель помнит, когда собиралась в последний раз: колонка built_at (у dq_daily — checked_at).
--- Пересчитываем дни, которых коснулись строки staging, загруженные после этого, с запасом в 10 минут:
--- вставка, начатая до сборки и закончившаяся после, тоже попадет в следующий прогон.
--- Загрузка из S3 и dbt идут в даге друг за другом, поэтому пересечься со сборкой могут только
--- вставки из Kafka, а они длятся секунды. 10 минут — запас с большим избытком.
---   * транзакции: день транзакции и день файла слота;
---   * отмены: день файла и предыдущий (отмены за D относятся к транзакциям D или D-1);
---   * курсы: день файла курсов.
--- Сегодня и вчера пересчитываются всегда: там проверки зависят от текущего времени
--- (сколько файлов слотов уже должно быть), даже если новых данных нет.
+-- staging_loaded_at() — водяной знак: время загрузки самой свежей строки staging на момент сборки.
+-- Модель пишет его в колонку src_loaded_at, то есть помнит, до какой загрузки staging она дошла.
+--
+-- changed_days() — какие дни пересчитать. Возвращает запрос с одной колонкой d (Date, UTC):
+--   * дни, которых коснулись строки staging с loaded_at не раньше водяного знака:
+--       - транзакции: день транзакции и день файла слота;
+--       - отмены: день файла и предыдущий (отмены за D относятся к транзакциям D или D-1);
+--       - курсы: день файла курсов;
+--   * всегда сегодня и вчера: там проверки зависят от текущего времени
+--     (сколько файлов слотов уже должно быть), даже если новых данных нет.
+-- Почему это не зависит от скорости загрузки:
+--   * загрузка из S3 и dbt идут в даге строго друг за другом: dbt стартует, когда вся загрузка
+--     уже видна, сколько бы она ни длилась, а следующая загрузка получит loaded_at позже знака;
+--   * Kafka пишет параллельно с dbt, но только события текущего момента, то есть сегодня
+--     или вчера (отмена — до суток после транзакции), а эти дни пересчитываются всегда.
+-- Сравнение «не раньше» (>=), а не «позже»: строки последней вставки берем еще раз.
+-- У всех строк одной вставки одинаковый loaded_at, так что вставка не потеряется, даже если
+-- сборка увидела ее частично. Цена — повторный пересчет дня последнего файла.
 -- Полный пересчет всех дней — вручную: dbt run --full-refresh.
-{% macro changed_days(built_at='built_at') %}
+
+{% macro staging_loaded_at() %}
+    (select max(m) from (
+        select max(loaded_at) as m from {{ source('stg', 'stg_transactions') }}
+        union all
+        select max(loaded_at) from {{ source('stg', 'stg_cancellations') }}
+        union all
+        select max(loaded_at) from {{ source('stg', 'stg_exchange_rates') }}
+    ))
+{% endmacro %}
+
+{% macro changed_days() %}
     {%- set since -%}
-        (select max({{ built_at }}) - interval 10 minute from {{ this }})
+        (select max(src_loaded_at) from {{ this }})
     {%- endset -%}
     select toDate(now('UTC')) as d
     union distinct
     select toDate(now('UTC')) - 1
     union distinct
     select toDate(assumeNotNull(created_at)) from {{ source('stg', 'stg_transactions') }}
-    where loaded_at > {{ since }} and created_at is not null
+    where loaded_at >= {{ since }} and created_at is not null
     union distinct
-    select toDate(slot) from {{ source('stg', 'stg_transactions') }} where loaded_at > {{ since }}
+    select toDate(slot) from {{ source('stg', 'stg_transactions') }} where loaded_at >= {{ since }}
     union distinct
-    select toDate(slot) from {{ source('stg', 'stg_cancellations') }} where loaded_at > {{ since }}
+    select toDate(slot) from {{ source('stg', 'stg_cancellations') }} where loaded_at >= {{ since }}
     union distinct
-    select toDate(slot) - 1 from {{ source('stg', 'stg_cancellations') }} where loaded_at > {{ since }}
+    select toDate(slot) - 1 from {{ source('stg', 'stg_cancellations') }} where loaded_at >= {{ since }}
     union distinct
-    select toDate(slot) from {{ source('stg', 'stg_exchange_rates') }} where loaded_at > {{ since }}
+    select toDate(slot) from {{ source('stg', 'stg_exchange_rates') }} where loaded_at >= {{ since }}
 {% endmacro %}

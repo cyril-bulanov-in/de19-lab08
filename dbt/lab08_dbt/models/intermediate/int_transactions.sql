@@ -55,6 +55,7 @@ select
     max(s_source = 'kafka')                                               as in_stream,
     if(max(s_source = 's3') = 1, 's3', 'kafka')                           as taken_from,
     min(s_loaded_at)                                                      as first_loaded_at,
-    now()                                                                 as built_at
+    -- водяной знак: до какой загрузки staging дошла сборка (macros/changed_days.sql)
+    {{ staging_loaded_at() }} as src_loaded_at
 from s
 group by s_transaction_id, s_created_at

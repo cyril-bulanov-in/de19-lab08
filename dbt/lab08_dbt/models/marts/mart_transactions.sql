@@ -77,7 +77,8 @@ select
     toUInt8(t.is_purchase = 1 and t.promo_code_id is not null and t.is_promo_expired = 1) as promo_use_expired,
     p.p_max_uses                                                        as promo_max_uses,
 
-    now()                                                               as built_at
+    -- водяной знак: до какой загрузки staging дошла сборка (macros/changed_days.sql)
+    {{ staging_loaded_at() }} as src_loaded_at
 from {{ ref('core_transactions') }} as t
 left join promos as p on p.p_promo_code_id = t.promo_code_id
 {% if is_incremental() %}

@@ -14,7 +14,6 @@
 -- s3_skip_empty_files = 0: иначе ClickHouse пропускает пустые файлы, и пустые слоты считаются пропавшими
 -- Инкрементальная: пересчитываются только дни из changed_days() (macros/changed_days.sql),
 -- каждый такой день заменяется целиком (insert_overwrite: партиция = день).
--- Время прошлой сборки берется из checked_at.
 {{ config(
     materialized='incremental',
     incremental_strategy='insert_overwrite',
@@ -25,7 +24,7 @@
 
 with
 {% if is_incremental() %}
-changed as ({{ changed_days('checked_at') }}),
+changed as ({{ changed_days() }}),
 {% endif %}
 
 stream as (
@@ -148,5 +147,7 @@ select
                               'OK')                                         as status,
     -- для условного форматирования в Superset: оно работает только с числами
     multiIf(status in ('OK', 'INFO'), 0, status = 'WARN', 1, 2)                        as status_code,
-    now()                                                                   as checked_at
+    now()                                                                   as checked_at,
+    -- водяной знак: до какой загрузки staging дошла сборка (macros/changed_days.sql)
+    {{ staging_loaded_at() }}                                               as src_loaded_at
 from checks
