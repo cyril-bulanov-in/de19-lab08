@@ -11,7 +11,7 @@ position:
     children: []
     id: CHART-13
     meta:
-      chartId: 13
+      chartId: 6
       height: 50
       sliceName: BT-05 - Turnover, TGRK
       uuid: 2ea1f0c4-50f7-4853-85e3-64956b14921f
@@ -27,7 +27,7 @@ position:
     children: []
     id: CHART-15
     meta:
-      chartId: 15
+      chartId: 3
       height: 50
       sliceName: BT-05 - Average check, TGRK
       uuid: 6d62b853-2194-4a00-ae0d-8d78de2c2ad9
@@ -43,7 +43,7 @@ position:
     children: []
     id: CHART-16
     meta:
-      chartId: 16
+      chartId: 7
       height: 50
       sliceName: BT-05 - Active users
       uuid: ccd51268-d3d9-432d-a588-1416fd2a21c5
@@ -59,7 +59,7 @@ position:
     children: []
     id: CHART-17
     meta:
-      chartId: 17
+      chartId: 1
       height: 73
       sliceName: "BT-08 Check status (0 OK \xB7 1 WARN \xB7 2 FAIL)"
       uuid: 669cc037-985c-4455-8731-3c03a15d863a
@@ -92,7 +92,7 @@ position:
     children: []
     id: CHART-19
     meta:
-      chartId: 19
+      chartId: 10
       height: 17
       sliceName: BT-08 Freshness
       uuid: 56ccdd2e-5c9d-457a-ae6b-5d951d96d2b0
@@ -109,7 +109,7 @@ position:
     children: []
     id: CHART-explore-1-1
     meta:
-      chartId: 1
+      chartId: 16
       height: 50
       sliceName: BT-01 Transactions by hour
       uuid: 3e5e90ce-c7a3-4ef1-a995-d04a43882e21
@@ -125,7 +125,7 @@ position:
     children: []
     id: CHART-explore-10-1
     meta:
-      chartId: 10
+      chartId: 15
       height: 50
       sliceName: BT-11 Cancellation rate
       uuid: 9aef224b-4ef2-4cf3-9b3f-e84d7c255b44
@@ -141,7 +141,7 @@ position:
     children: []
     id: CHART-explore-11-1
     meta:
-      chartId: 11
+      chartId: 12
       height: 50
       sliceName: BT-11 Cancellation reasons
       uuid: c9cd8b79-4910-4314-a229-c5b4848cf5cc
@@ -157,7 +157,7 @@ position:
     children: []
     id: CHART-explore-12-1
     meta:
-      chartId: 12
+      chartId: 5
       height: 50
       sliceName: BT-11 Avg time to cancel
       uuid: 0a2332d9-dbfe-488f-be53-b0a048838e0d
@@ -173,7 +173,7 @@ position:
     children: []
     id: CHART-explore-14-1
     meta:
-      chartId: 14
+      chartId: 13
       height: 50
       sliceName: BT-05 - Successful Transactions
       uuid: 7a2865a9-dbb8-42aa-932d-24adfda5c977
@@ -189,7 +189,7 @@ position:
     children: []
     id: CHART-explore-2-1
     meta:
-      chartId: 2
+      chartId: 11
       height: 50
       sliceName: BT-01 Transactions by weekday
       uuid: bb12a5da-c58a-42c6-ac7b-a6f8e62af55d
@@ -205,7 +205,7 @@ position:
     children: []
     id: CHART-explore-3-1
     meta:
-      chartId: 3
+      chartId: 17
       height: 50
       sliceName: BT-02 Purchases by hour
       uuid: 75c9032f-630e-477b-9875-172c3e279c10
@@ -221,7 +221,7 @@ position:
     children: []
     id: CHART-explore-4-1
     meta:
-      chartId: 4
+      chartId: 8
       height: 50
       sliceName: BT-02 Purchases by weekday
       uuid: cb8374f7-d94a-452d-a9a5-ae6ce04f3363
@@ -237,7 +237,7 @@ position:
     children: []
     id: CHART-explore-5-1
     meta:
-      chartId: 5
+      chartId: 19
       height: 50
       sliceName: BT-03 Revenue by day
       uuid: 7173109c-3f29-44f6-b573-294eeb24c4af
@@ -253,7 +253,7 @@ position:
     children: []
     id: CHART-explore-6-1
     meta:
-      chartId: 6
+      chartId: 14
       height: 50
       sliceName: BT-04 Promo codes
       uuid: b75741ae-4409-4a47-8905-74bff079206d
@@ -269,7 +269,7 @@ position:
     children: []
     id: CHART-explore-7-1
     meta:
-      chartId: 7
+      chartId: 4
       height: 50
       sliceName: BT-04 Promo share of revenue
       uuid: 7d19b58f-bc89-4085-970c-4563756b4534
@@ -285,7 +285,7 @@ position:
     children: []
     id: CHART-explore-8-1
     meta:
-      chartId: 8
+      chartId: 2
       height: 50
       sliceName: BT-06 Transaction success
       uuid: e9ccf9fd-db8f-4776-bbde-200f79aebf5f
@@ -677,16 +677,16 @@ metadata:
       rootPath:
       - ROOT_ID
       excluded:
-      - 3
-      - 4
-      - 5
-      - 6
-      - 7
+      - 17
       - 8
+      - 19
+      - 14
+      - 4
+      - 2
       - 9
-      - 10
-      - 11
+      - 15
       - 12
+      - 5
     controlValues:
       enableEmptyFilter: false
       defaultToFirstItem: false
@@ -715,8 +715,8 @@ metadata:
     - TAB-f2OAZVyl9i4TH285KVKXV
     - TAB-4U2LkMJOeGnI00i54z0cw
   chart_configuration:
-    '1':
-      id: 1
+    '16':
+      id: 16
       crossFilters:
         scope: global
         chartsInScope:
@@ -738,8 +738,8 @@ metadata:
         - 17
         - 18
         - 19
-    '2':
-      id: 2
+    '11':
+      id: 11
       crossFilters:
         scope: global
         chartsInScope:
@@ -761,8 +761,8 @@ metadata:
         - 17
         - 18
         - 19
-    '3':
-      id: 3
+    '17':
+      id: 17
       crossFilters:
         scope: global
         chartsInScope:
@@ -771,75 +771,6 @@ metadata:
         - 4
         - 5
         - 6
-        - 7
-        - 8
-        - 9
-        - 10
-        - 11
-        - 12
-        - 13
-        - 14
-        - 15
-        - 16
-        - 17
-        - 18
-        - 19
-    '4':
-      id: 4
-      crossFilters:
-        scope: global
-        chartsInScope:
-        - 1
-        - 2
-        - 3
-        - 5
-        - 6
-        - 7
-        - 8
-        - 9
-        - 10
-        - 11
-        - 12
-        - 13
-        - 14
-        - 15
-        - 16
-        - 17
-        - 18
-        - 19
-    '5':
-      id: 5
-      crossFilters:
-        scope: global
-        chartsInScope:
-        - 1
-        - 2
-        - 3
-        - 4
-        - 6
-        - 7
-        - 8
-        - 9
-        - 10
-        - 11
-        - 12
-        - 13
-        - 14
-        - 15
-        - 16
-        - 17
-        - 18
-        - 19
-    '6':
-      id: 6
-      crossFilters:
-        scope: global
-        chartsInScope:
-        - 1
-        - 2
-        - 3
-        - 4
-        - 5
         - 7
         - 8
         - 9
@@ -855,6 +786,75 @@ metadata:
         - 19
     '8':
       id: 8
+      crossFilters:
+        scope: global
+        chartsInScope:
+        - 1
+        - 2
+        - 3
+        - 5
+        - 6
+        - 7
+        - 8
+        - 9
+        - 10
+        - 11
+        - 12
+        - 13
+        - 14
+        - 15
+        - 16
+        - 17
+        - 18
+        - 19
+    '19':
+      id: 19
+      crossFilters:
+        scope: global
+        chartsInScope:
+        - 1
+        - 2
+        - 3
+        - 4
+        - 6
+        - 7
+        - 8
+        - 9
+        - 10
+        - 11
+        - 12
+        - 13
+        - 14
+        - 15
+        - 16
+        - 17
+        - 18
+        - 19
+    '14':
+      id: 14
+      crossFilters:
+        scope: global
+        chartsInScope:
+        - 1
+        - 2
+        - 3
+        - 4
+        - 5
+        - 7
+        - 8
+        - 9
+        - 10
+        - 11
+        - 12
+        - 13
+        - 14
+        - 15
+        - 16
+        - 17
+        - 18
+        - 19
+    '2':
+      id: 2
       crossFilters:
         scope: global
         chartsInScope:
@@ -899,8 +899,8 @@ metadata:
         - 17
         - 18
         - 19
-    '11':
-      id: 11
+    '12':
+      id: 12
       crossFilters:
         scope: global
         chartsInScope:
@@ -922,8 +922,8 @@ metadata:
         - 17
         - 18
         - 19
-    '17':
-      id: 17
+    '1':
+      id: 1
       crossFilters:
         scope: global
         chartsInScope:
@@ -968,8 +968,8 @@ metadata:
         - 16
         - 17
         - 19
-    '19':
-      id: 19
+    '10':
+      id: 10
       crossFilters:
         scope: global
         chartsInScope:
@@ -1022,6 +1022,5 @@ metadata:
   expanded_slices: {}
   timed_refresh_immune_slices: []
   cross_filters_enabled: true
-  default_filters: '{}'
 theme_uuid: null
 version: 1.0.0

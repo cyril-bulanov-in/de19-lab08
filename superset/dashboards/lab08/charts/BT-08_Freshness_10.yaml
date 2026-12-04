@@ -1,0 +1,344 @@
+slice_name: BT-08 Freshness
+description: null
+certified_by: null
+certification_details: null
+viz_type: table
+params:
+  datasource: 3__table
+  viz_type: table
+  slice_id: 10
+  matrixify_enable: false
+  matrixify_mode_columns: disabled
+  matrixify_dimension_selection_mode_columns: members
+  matrixify_dimension_columns:
+    dimension: ''
+    values: []
+  matrixify_topn_value_columns: 10
+  matrixify_all_sort_by_columns: a_to_z
+  matrixify_topn_order_columns: true
+  matrixify_show_column_headers: true
+  matrixify_fit_columns_dynamically: true
+  matrixify_mode_rows: disabled
+  matrixify_dimension_selection_mode_rows: members
+  matrixify_dimension_rows:
+    dimension: ''
+    values: []
+  matrixify_topn_value_rows: 10
+  matrixify_all_sort_by_rows: a_to_z
+  matrixify_topn_order_rows: true
+  matrixify_show_row_labels: true
+  matrixify_row_height: 300
+  matrixify_charts_per_row: 3
+  matrixify_cell_title_template: ''
+  query_mode: aggregate
+  groupby: []
+  temporal_columns_lookup: {}
+  metrics:
+  - expressionType: SIMPLE
+    column:
+      advanced_data_type: null
+      certification_details: null
+      certified_by: null
+      column_name: minutes_since_check
+      description: null
+      expression: ''
+      filterable: true
+      groupby: true
+      id: 36
+      is_certified: false
+      is_dttm: false
+      python_date_format: null
+      type: Nullable(Int64)
+      type_generic: 0
+      uuid: ddbb8e68-376f-4ad0-bfde-bbc0f3586e7c
+      verbose_name: null
+      warning_markdown: null
+    aggregate: MAX
+    sqlExpression: null
+    datasourceWarning: false
+    hasCustomLabel: true
+    label: Checks, min ago
+    optionName: metric_x7g5ronv848_siqcioyph3
+  - expressionType: SIMPLE
+    column:
+      advanced_data_type: null
+      certification_details: null
+      certified_by: null
+      column_name: minutes_since_load
+      description: null
+      expression: ''
+      filterable: true
+      groupby: true
+      id: 35
+      is_certified: false
+      is_dttm: false
+      python_date_format: null
+      type: Nullable(Int64)
+      type_generic: 0
+      uuid: 3f916694-3571-46d2-bd59-9a084e09d85d
+      verbose_name: null
+      warning_markdown: null
+    aggregate: MAX
+    sqlExpression: null
+    datasourceWarning: false
+    hasCustomLabel: true
+    label: Batch load, min ago
+    optionName: metric_kkfkhdufof_bxmckmtpd68
+  - expressionType: SIMPLE
+    column:
+      advanced_data_type: null
+      certification_details: null
+      certified_by: null
+      column_name: minutes_since_stream
+      description: null
+      expression: null
+      filterable: true
+      groupby: true
+      id: 39
+      is_certified: false
+      is_dttm: false
+      python_date_format: null
+      type: Nullable(Int64)
+      type_generic: 0
+      uuid: 08c74278-705b-41a0-9c1a-46a13aa85acc
+      verbose_name: null
+      warning_markdown: null
+    aggregate: MAX
+    sqlExpression: null
+    datasourceWarning: false
+    hasCustomLabel: true
+    label: Stream load, min ago
+    optionName: metric_trt3o6w3wms_xwrev1y2oea
+  - expressionType: SIMPLE
+    column:
+      advanced_data_type: null
+      certification_details: null
+      certified_by: null
+      column_name: stream_status
+      description: null
+      expression: null
+      filterable: true
+      groupby: true
+      id: 40
+      is_certified: false
+      is_dttm: false
+      python_date_format: null
+      type: String
+      type_generic: 1
+      uuid: 503eb9d3-a3cf-4583-a230-6990108e495f
+      verbose_name: null
+      warning_markdown: null
+    aggregate: MAX
+    sqlExpression: null
+    datasourceWarning: false
+    hasCustomLabel: true
+    label: Stream status
+    optionName: metric_iugu2d7wvsq_d4r3ie51vau
+  all_columns: []
+  percent_metrics: []
+  adhoc_filters: []
+  order_by_cols: []
+  server_pagination: false
+  row_limit: 10000
+  percent_metric_calculation: row_limit
+  show_totals: false
+  table_timestamp_format: smart_date
+  include_search: false
+  allow_rearrange_columns: false
+  allow_render_html: true
+  show_cell_bars: true
+  align_pn: false
+  color_pn: true
+  conditional_formatting:
+  - colorScheme: colorSuccess
+    column: Checks, min ago
+    columnFormatting: Checks, min ago
+    objectFormatting: BACKGROUND_COLOR
+    operator: "\u2264"
+    targetValue: 15
+    useGradient: true
+  - colorScheme: colorWarning
+    column: Checks, min ago
+    columnFormatting: Checks, min ago
+    objectFormatting: BACKGROUND_COLOR
+    operator: "< x \u2264"
+    targetValueLeft: '15'
+    targetValueRight: '30'
+    useGradient: true
+  - colorScheme: colorError
+    column: Checks, min ago
+    columnFormatting: Checks, min ago
+    objectFormatting: BACKGROUND_COLOR
+    operator: '>'
+    targetValue: 30
+    useGradient: true
+  - column: Checks, min ago
+    colorScheme: colorSuccess
+    columnFormatting: Checks, min ago
+    objectFormatting: BACKGROUND_COLOR
+    useGradient: true
+    operator: None
+  - column: Stream load, min ago
+    colorScheme: colorSuccess
+    columnFormatting: Stream load, min ago
+    objectFormatting: BACKGROUND_COLOR
+    useGradient: true
+    operator: "\u2264"
+    targetValue: 15
+  - column: Stream load, min ago
+    colorScheme: colorWarning
+    columnFormatting: Stream load, min ago
+    objectFormatting: BACKGROUND_COLOR
+    useGradient: true
+    targetValueLeft: '15'
+    operator: "< x \u2264"
+    targetValueRight: '30'
+  - column: Stream load, min ago
+    colorScheme: colorError
+    columnFormatting: Stream load, min ago
+    objectFormatting: BACKGROUND_COLOR
+    useGradient: true
+    operator: '>'
+    targetValue: 30
+  - column: Stream status
+    colorScheme: colorSuccess
+    columnFormatting: Stream status
+    objectFormatting: BACKGROUND_COLOR
+    operator: '='
+    targetValue: green
+  - column: Stream status
+    colorScheme: colorWarning
+    columnFormatting: Stream status
+    objectFormatting: BACKGROUND_COLOR
+    operator: '='
+    targetValue: yellow
+  - column: Stream status
+    colorScheme: colorError
+    columnFormatting: Stream status
+    objectFormatting: BACKGROUND_COLOR
+    operator: '='
+    targetValue: red
+  comparison_type: values
+  extra_form_data: {}
+  dashboards:
+  - 1
+query_context: "{\"datasource\":{\"id\":3,\"type\":\"table\"},\"force\":false,\"queries\"\
+  :[{\"filters\":[],\"extras\":{\"having\":\"\",\"where\":\"\"},\"applied_time_extras\"\
+  :{},\"columns\":[],\"metrics\":[{\"expressionType\":\"SIMPLE\",\"column\":{\"advanced_data_type\"\
+  :null,\"certification_details\":null,\"certified_by\":null,\"column_name\":\"minutes_since_check\"\
+  ,\"description\":null,\"expression\":\"\",\"filterable\":true,\"groupby\":true,\"\
+  id\":36,\"is_certified\":false,\"is_dttm\":false,\"python_date_format\":null,\"\
+  type\":\"Nullable(Int64)\",\"type_generic\":0,\"uuid\":\"ddbb8e68-376f-4ad0-bfde-bbc0f3586e7c\"\
+  ,\"verbose_name\":null,\"warning_markdown\":null},\"aggregate\":\"MAX\",\"sqlExpression\"\
+  :null,\"datasourceWarning\":false,\"hasCustomLabel\":true,\"label\":\"Checks, min\
+  \ ago\",\"optionName\":\"metric_x7g5ronv848_siqcioyph3\"},{\"expressionType\":\"\
+  SIMPLE\",\"column\":{\"advanced_data_type\":null,\"certification_details\":null,\"\
+  certified_by\":null,\"column_name\":\"minutes_since_load\",\"description\":null,\"\
+  expression\":\"\",\"filterable\":true,\"groupby\":true,\"id\":35,\"is_certified\"\
+  :false,\"is_dttm\":false,\"python_date_format\":null,\"type\":\"Nullable(Int64)\"\
+  ,\"type_generic\":0,\"uuid\":\"3f916694-3571-46d2-bd59-9a084e09d85d\",\"verbose_name\"\
+  :null,\"warning_markdown\":null},\"aggregate\":\"MAX\",\"sqlExpression\":null,\"\
+  datasourceWarning\":false,\"hasCustomLabel\":true,\"label\":\"Batch load, min ago\"\
+  ,\"optionName\":\"metric_kkfkhdufof_bxmckmtpd68\"},{\"expressionType\":\"SIMPLE\"\
+  ,\"column\":{\"advanced_data_type\":null,\"certification_details\":null,\"certified_by\"\
+  :null,\"column_name\":\"minutes_since_stream\",\"description\":null,\"expression\"\
+  :null,\"filterable\":true,\"groupby\":true,\"id\":39,\"is_certified\":false,\"is_dttm\"\
+  :false,\"python_date_format\":null,\"type\":\"Nullable(Int64)\",\"type_generic\"\
+  :0,\"uuid\":\"08c74278-705b-41a0-9c1a-46a13aa85acc\",\"verbose_name\":null,\"warning_markdown\"\
+  :null},\"aggregate\":\"MAX\",\"sqlExpression\":null,\"datasourceWarning\":false,\"\
+  hasCustomLabel\":true,\"label\":\"Stream load, min ago\",\"optionName\":\"metric_trt3o6w3wms_xwrev1y2oea\"\
+  },{\"expressionType\":\"SIMPLE\",\"column\":{\"advanced_data_type\":null,\"certification_details\"\
+  :null,\"certified_by\":null,\"column_name\":\"stream_status\",\"description\":null,\"\
+  expression\":null,\"filterable\":true,\"groupby\":true,\"id\":40,\"is_certified\"\
+  :false,\"is_dttm\":false,\"python_date_format\":null,\"type\":\"String\",\"type_generic\"\
+  :1,\"uuid\":\"503eb9d3-a3cf-4583-a230-6990108e495f\",\"verbose_name\":null,\"warning_markdown\"\
+  :null},\"aggregate\":\"MAX\",\"sqlExpression\":null,\"datasourceWarning\":false,\"\
+  hasCustomLabel\":true,\"label\":\"Stream status\",\"optionName\":\"metric_iugu2d7wvsq_d4r3ie51vau\"\
+  }],\"orderby\":[[{\"expressionType\":\"SIMPLE\",\"column\":{\"advanced_data_type\"\
+  :null,\"certification_details\":null,\"certified_by\":null,\"column_name\":\"minutes_since_check\"\
+  ,\"description\":null,\"expression\":\"\",\"filterable\":true,\"groupby\":true,\"\
+  id\":36,\"is_certified\":false,\"is_dttm\":false,\"python_date_format\":null,\"\
+  type\":\"Nullable(Int64)\",\"type_generic\":0,\"uuid\":\"ddbb8e68-376f-4ad0-bfde-bbc0f3586e7c\"\
+  ,\"verbose_name\":null,\"warning_markdown\":null},\"aggregate\":\"MAX\",\"sqlExpression\"\
+  :null,\"datasourceWarning\":false,\"hasCustomLabel\":true,\"label\":\"Checks, min\
+  \ ago\",\"optionName\":\"metric_x7g5ronv848_siqcioyph3\"},false]],\"annotation_layers\"\
+  :[],\"row_limit\":10000,\"series_limit\":0,\"group_others_when_limit_reached\":false,\"\
+  order_desc\":true,\"url_params\":{},\"custom_params\":{},\"custom_form_data\":{},\"\
+  post_processing\":[],\"time_offsets\":[]}],\"form_data\":{\"datasource\":\"3__table\"\
+  ,\"viz_type\":\"table\",\"slice_id\":10,\"matrixify_enable\":false,\"matrixify_mode_columns\"\
+  :\"disabled\",\"matrixify_dimension_selection_mode_columns\":\"members\",\"matrixify_dimension_columns\"\
+  :{\"dimension\":\"\",\"values\":[]},\"matrixify_topn_value_columns\":10,\"matrixify_all_sort_by_columns\"\
+  :\"a_to_z\",\"matrixify_topn_order_columns\":true,\"matrixify_show_column_headers\"\
+  :true,\"matrixify_fit_columns_dynamically\":true,\"matrixify_mode_rows\":\"disabled\"\
+  ,\"matrixify_dimension_selection_mode_rows\":\"members\",\"matrixify_dimension_rows\"\
+  :{\"dimension\":\"\",\"values\":[]},\"matrixify_topn_value_rows\":10,\"matrixify_all_sort_by_rows\"\
+  :\"a_to_z\",\"matrixify_topn_order_rows\":true,\"matrixify_show_row_labels\":true,\"\
+  matrixify_row_height\":300,\"matrixify_charts_per_row\":3,\"matrixify_cell_title_template\"\
+  :\"\",\"query_mode\":\"aggregate\",\"groupby\":[],\"temporal_columns_lookup\":{},\"\
+  metrics\":[{\"expressionType\":\"SIMPLE\",\"column\":{\"advanced_data_type\":null,\"\
+  certification_details\":null,\"certified_by\":null,\"column_name\":\"minutes_since_check\"\
+  ,\"description\":null,\"expression\":\"\",\"filterable\":true,\"groupby\":true,\"\
+  id\":36,\"is_certified\":false,\"is_dttm\":false,\"python_date_format\":null,\"\
+  type\":\"Nullable(Int64)\",\"type_generic\":0,\"uuid\":\"ddbb8e68-376f-4ad0-bfde-bbc0f3586e7c\"\
+  ,\"verbose_name\":null,\"warning_markdown\":null},\"aggregate\":\"MAX\",\"sqlExpression\"\
+  :null,\"datasourceWarning\":false,\"hasCustomLabel\":true,\"label\":\"Checks, min\
+  \ ago\",\"optionName\":\"metric_x7g5ronv848_siqcioyph3\"},{\"expressionType\":\"\
+  SIMPLE\",\"column\":{\"advanced_data_type\":null,\"certification_details\":null,\"\
+  certified_by\":null,\"column_name\":\"minutes_since_load\",\"description\":null,\"\
+  expression\":\"\",\"filterable\":true,\"groupby\":true,\"id\":35,\"is_certified\"\
+  :false,\"is_dttm\":false,\"python_date_format\":null,\"type\":\"Nullable(Int64)\"\
+  ,\"type_generic\":0,\"uuid\":\"3f916694-3571-46d2-bd59-9a084e09d85d\",\"verbose_name\"\
+  :null,\"warning_markdown\":null},\"aggregate\":\"MAX\",\"sqlExpression\":null,\"\
+  datasourceWarning\":false,\"hasCustomLabel\":true,\"label\":\"Batch load, min ago\"\
+  ,\"optionName\":\"metric_kkfkhdufof_bxmckmtpd68\"},{\"expressionType\":\"SIMPLE\"\
+  ,\"column\":{\"advanced_data_type\":null,\"certification_details\":null,\"certified_by\"\
+  :null,\"column_name\":\"minutes_since_stream\",\"description\":null,\"expression\"\
+  :null,\"filterable\":true,\"groupby\":true,\"id\":39,\"is_certified\":false,\"is_dttm\"\
+  :false,\"python_date_format\":null,\"type\":\"Nullable(Int64)\",\"type_generic\"\
+  :0,\"uuid\":\"08c74278-705b-41a0-9c1a-46a13aa85acc\",\"verbose_name\":null,\"warning_markdown\"\
+  :null},\"aggregate\":\"MAX\",\"sqlExpression\":null,\"datasourceWarning\":false,\"\
+  hasCustomLabel\":true,\"label\":\"Stream load, min ago\",\"optionName\":\"metric_trt3o6w3wms_xwrev1y2oea\"\
+  },{\"expressionType\":\"SIMPLE\",\"column\":{\"advanced_data_type\":null,\"certification_details\"\
+  :null,\"certified_by\":null,\"column_name\":\"stream_status\",\"description\":null,\"\
+  expression\":null,\"filterable\":true,\"groupby\":true,\"id\":40,\"is_certified\"\
+  :false,\"is_dttm\":false,\"python_date_format\":null,\"type\":\"String\",\"type_generic\"\
+  :1,\"uuid\":\"503eb9d3-a3cf-4583-a230-6990108e495f\",\"verbose_name\":null,\"warning_markdown\"\
+  :null},\"aggregate\":\"MAX\",\"sqlExpression\":null,\"datasourceWarning\":false,\"\
+  hasCustomLabel\":true,\"label\":\"Stream status\",\"optionName\":\"metric_iugu2d7wvsq_d4r3ie51vau\"\
+  }],\"all_columns\":[],\"percent_metrics\":[],\"adhoc_filters\":[],\"order_by_cols\"\
+  :[],\"server_pagination\":false,\"row_limit\":10000,\"percent_metric_calculation\"\
+  :\"row_limit\",\"show_totals\":false,\"table_timestamp_format\":\"smart_date\",\"\
+  include_search\":false,\"allow_rearrange_columns\":false,\"allow_render_html\":true,\"\
+  show_cell_bars\":true,\"align_pn\":false,\"color_pn\":true,\"conditional_formatting\"\
+  :[{\"colorScheme\":\"colorSuccess\",\"column\":\"Checks, min ago\",\"columnFormatting\"\
+  :\"Checks, min ago\",\"objectFormatting\":\"BACKGROUND_COLOR\",\"operator\":\"\u2264\
+  \",\"targetValue\":15,\"useGradient\":true},{\"colorScheme\":\"colorWarning\",\"\
+  column\":\"Checks, min ago\",\"columnFormatting\":\"Checks, min ago\",\"objectFormatting\"\
+  :\"BACKGROUND_COLOR\",\"operator\":\"< x \u2264\",\"targetValueLeft\":\"15\",\"\
+  targetValueRight\":\"30\",\"useGradient\":true},{\"colorScheme\":\"colorError\"\
+  ,\"column\":\"Checks, min ago\",\"columnFormatting\":\"Checks, min ago\",\"objectFormatting\"\
+  :\"BACKGROUND_COLOR\",\"operator\":\">\",\"targetValue\":30,\"useGradient\":true},{\"\
+  column\":\"Checks, min ago\",\"colorScheme\":\"colorSuccess\",\"columnFormatting\"\
+  :\"Checks, min ago\",\"objectFormatting\":\"BACKGROUND_COLOR\",\"useGradient\":true,\"\
+  operator\":\"None\"},{\"column\":\"Stream load, min ago\",\"colorScheme\":\"colorSuccess\"\
+  ,\"columnFormatting\":\"Stream load, min ago\",\"objectFormatting\":\"BACKGROUND_COLOR\"\
+  ,\"useGradient\":true,\"operator\":\"\u2264\",\"targetValue\":15},{\"column\":\"\
+  Stream load, min ago\",\"colorScheme\":\"colorWarning\",\"columnFormatting\":\"\
+  Stream load, min ago\",\"objectFormatting\":\"BACKGROUND_COLOR\",\"useGradient\"\
+  :true,\"targetValueLeft\":\"15\",\"operator\":\"< x \u2264\",\"targetValueRight\"\
+  :\"30\"},{\"column\":\"Stream load, min ago\",\"colorScheme\":\"colorError\",\"\
+  columnFormatting\":\"Stream load, min ago\",\"objectFormatting\":\"BACKGROUND_COLOR\"\
+  ,\"useGradient\":true,\"operator\":\">\",\"targetValue\":30},{\"column\":\"Stream\
+  \ status\",\"colorScheme\":\"colorSuccess\",\"columnFormatting\":\"Stream status\"\
+  ,\"objectFormatting\":\"BACKGROUND_COLOR\",\"operator\":\"=\",\"targetValue\":\"\
+  green\"},{\"column\":\"Stream status\",\"colorScheme\":\"colorWarning\",\"columnFormatting\"\
+  :\"Stream status\",\"objectFormatting\":\"BACKGROUND_COLOR\",\"operator\":\"=\"\
+  ,\"targetValue\":\"yellow\"},{\"column\":\"Stream status\",\"colorScheme\":\"colorError\"\
+  ,\"columnFormatting\":\"Stream status\",\"objectFormatting\":\"BACKGROUND_COLOR\"\
+  ,\"operator\":\"=\",\"targetValue\":\"red\"}],\"comparison_type\":\"values\",\"\
+  extra_form_data\":{},\"dashboards\":[1],\"force\":false,\"result_format\":\"json\"\
+  ,\"result_type\":\"full\"},\"result_format\":\"json\",\"result_type\":\"full\"}"
+cache_timeout: null
+uuid: 56ccdd2e-5c9d-457a-ae6b-5d951d96d2b0
+version: 1.0.0
+dataset_uuid: 95e4be2b-cb8b-491c-99b8-cad85c3d3ca6

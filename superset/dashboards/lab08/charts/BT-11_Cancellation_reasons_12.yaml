@@ -1,0 +1,113 @@
+slice_name: BT-11 Cancellation reasons
+description: null
+certified_by: null
+certification_details: null
+viz_type: pie
+params:
+  datasource: 2__table
+  viz_type: pie
+  slice_id: 11
+  matrixify_enable: false
+  matrixify_mode_columns: disabled
+  matrixify_dimension_selection_mode_columns: members
+  matrixify_dimension_columns:
+    dimension: ''
+    values: []
+  matrixify_topn_value_columns: 10
+  matrixify_all_sort_by_columns: a_to_z
+  matrixify_topn_order_columns: true
+  matrixify_show_column_headers: true
+  matrixify_fit_columns_dynamically: true
+  matrixify_mode_rows: disabled
+  matrixify_dimension_selection_mode_rows: members
+  matrixify_dimension_rows:
+    dimension: ''
+    values: []
+  matrixify_topn_value_rows: 10
+  matrixify_all_sort_by_rows: a_to_z
+  matrixify_topn_order_rows: true
+  matrixify_show_row_labels: true
+  matrixify_row_height: 300
+  matrixify_charts_per_row: 4
+  matrixify_cell_title_template: ''
+  groupby:
+  - cancel_reason
+  metric: cancels
+  adhoc_filters:
+  - clause: WHERE
+    comparator: No filter
+    datasourceWarning: false
+    expressionType: SIMPLE
+    filterOptionName: filter_sypn2x6310q_lpt5ed0p79
+    isExtra: false
+    isNew: false
+    operator: TEMPORAL_RANGE
+    sqlExpression: null
+    subject: tx_date
+  - clause: WHERE
+    datasourceWarning: false
+    expressionType: SIMPLE
+    filterOptionName: filter_wslc978hj2_ncyglq4j98c
+    isExtra: false
+    isNew: false
+    operator: IS NOT NULL
+    operatorId: IS_NOT_NULL
+    sqlExpression: null
+    subject: cancel_reason
+  row_limit: 100
+  sort_by_metric: true
+  color_scheme: supersetColors
+  show_labels_threshold: 5
+  threshold_for_other: 0
+  show_legend: true
+  legendType: scroll
+  legendOrientation: top
+  label_type: key
+  number_format: SMART_NUMBER
+  date_format: smart_date
+  show_labels: true
+  labels_outside: true
+  label_line: false
+  show_total: false
+  outerRadius: 70
+  donut: false
+  innerRadius: 30
+  extra_form_data: {}
+  dashboards:
+  - 1
+  annotation_layers: []
+query_context: '{"datasource": {"id": 2, "type": "table"}, "force": false, "queries":
+  [{"filters": [{"col": "tx_date", "op": "TEMPORAL_RANGE", "val": "No filter"}, {"col":
+  "cancel_reason", "op": "IS NOT NULL"}], "extras": {"having": "", "where": ""}, "applied_time_extras":
+  {}, "columns": ["cancel_reason"], "metrics": ["cancels"], "orderby": [["cancels",
+  false]], "annotation_layers": [], "row_limit": 100, "series_limit": 0, "group_others_when_limit_reached":
+  false, "order_desc": true, "url_params": {}, "custom_params": {}, "custom_form_data":
+  {}, "post_processing": [{"operation": "contribution", "options": {"columns": ["cancels"],
+  "rename_columns": ["cancels__contribution"]}}]}], "form_data": {"datasource": "2__table",
+  "viz_type": "pie", "slice_id": 11, "matrixify_enable": false, "matrixify_mode_columns":
+  "disabled", "matrixify_dimension_selection_mode_columns": "members", "matrixify_dimension_columns":
+  {"dimension": "", "values": []}, "matrixify_topn_value_columns": 10, "matrixify_all_sort_by_columns":
+  "a_to_z", "matrixify_topn_order_columns": true, "matrixify_show_column_headers":
+  true, "matrixify_fit_columns_dynamically": true, "matrixify_mode_rows": "disabled",
+  "matrixify_dimension_selection_mode_rows": "members", "matrixify_dimension_rows":
+  {"dimension": "", "values": []}, "matrixify_topn_value_rows": 10, "matrixify_all_sort_by_rows":
+  "a_to_z", "matrixify_topn_order_rows": true, "matrixify_show_row_labels": true,
+  "matrixify_row_height": 300, "matrixify_charts_per_row": 4, "matrixify_cell_title_template":
+  "", "groupby": ["cancel_reason"], "metric": "cancels", "adhoc_filters": [{"clause":
+  "WHERE", "comparator": "No filter", "datasourceWarning": false, "expressionType":
+  "SIMPLE", "filterOptionName": "filter_sypn2x6310q_lpt5ed0p79", "isExtra": false,
+  "isNew": false, "operator": "TEMPORAL_RANGE", "sqlExpression": null, "subject":
+  "tx_date"}, {"clause": "WHERE", "datasourceWarning": false, "expressionType": "SIMPLE",
+  "filterOptionName": "filter_wslc978hj2_ncyglq4j98c", "isExtra": false, "isNew":
+  false, "operator": "IS NOT NULL", "operatorId": "IS_NOT_NULL", "sqlExpression":
+  null, "subject": "cancel_reason"}], "row_limit": 100, "sort_by_metric": true, "color_scheme":
+  "supersetColors", "show_labels_threshold": 5, "threshold_for_other": 0, "show_legend":
+  true, "legendType": "scroll", "legendOrientation": "top", "label_type": "key", "number_format":
+  "SMART_NUMBER", "date_format": "smart_date", "show_labels": true, "labels_outside":
+  true, "label_line": false, "show_total": false, "outerRadius": 70, "donut": false,
+  "innerRadius": 30, "extra_form_data": {}, "dashboards": [1], "force": false, "result_format":
+  "json", "result_type": "full"}, "result_format": "json", "result_type": "full"}'
+cache_timeout: null
+uuid: c9cd8b79-4910-4314-a229-c5b4848cf5cc
+version: 1.0.0
+dataset_uuid: 40a29be2-4b74-45b8-8b59-0864ffd9688b

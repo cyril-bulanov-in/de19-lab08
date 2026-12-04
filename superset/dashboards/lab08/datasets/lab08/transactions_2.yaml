@@ -220,15 +220,6 @@ metrics:
   extra:
     warning_markdown: ''
   warning_text: null
-- metric_name: avg_check
-  verbose_name: Average check, TGRK
-  metric_type: null
-  expression: sum(revenue_gross_tgrk) / nullIf(sum(purchase_cnt), 0)
-  description: null
-  d3format: ',.1f'
-  currency: null
-  extra: {}
-  warning_text: null
 - metric_name: hours_to_cancel
   verbose_name: Avg time to cancel, h
   metric_type: null
@@ -238,6 +229,15 @@ metrics:
   currency: null
   extra:
     warning_markdown: ''
+  warning_text: null
+- metric_name: avg_check
+  verbose_name: Average check, TGRK
+  metric_type: null
+  expression: sum(revenue_gross_tgrk) / nullIf(sum(purchase_cnt), 0)
+  description: null
+  d3format: ',.1f'
+  currency: null
+  extra: {}
   warning_text: null
 - metric_name: active_users
   verbose_name: Active users

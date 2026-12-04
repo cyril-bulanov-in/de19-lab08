@@ -4,7 +4,7 @@ certified_by: null
 certification_details: null
 viz_type: table
 params:
-  datasource: 1__table
+  datasource: 2__table
   viz_type: table
   matrixify_enable: false
   matrixify_mode_columns: disabled
@@ -68,9 +68,36 @@ params:
   extra_form_data: {}
   dashboards:
   - 1
-query_context: '{"datasource":{"id":1,"type":"table"},"force":false,"queries":[{"filters":[{"col":"tx_date","op":"TEMPORAL_RANGE","val":"No
-  filter"}],"extras":{"time_grain_sqla":"P1D","having":"","where":""},"applied_time_extras":{},"columns":["currency"],"metrics":["turnover_amount","turnover_tgrk"],"orderby":[["turnover_tgrk",false]],"annotation_layers":[],"row_limit":10000,"series_limit":0,"series_limit_metric":"turnover_tgrk","group_others_when_limit_reached":false,"order_desc":true,"url_params":{},"custom_params":{},"custom_form_data":{},"post_processing":[],"time_offsets":[]}],"form_data":{"datasource":"1__table","viz_type":"table","matrixify_enable":false,"matrixify_mode_columns":"disabled","matrixify_dimension_selection_mode_columns":"members","matrixify_dimension_columns":{"dimension":"","values":[]},"matrixify_topn_value_columns":10,"matrixify_all_sort_by_columns":"a_to_z","matrixify_topn_order_columns":true,"matrixify_show_column_headers":true,"matrixify_fit_columns_dynamically":true,"matrixify_mode_rows":"disabled","matrixify_dimension_selection_mode_rows":"members","matrixify_dimension_rows":{"dimension":"","values":[]},"matrixify_topn_value_rows":10,"matrixify_all_sort_by_rows":"a_to_z","matrixify_topn_order_rows":true,"matrixify_show_row_labels":true,"matrixify_row_height":300,"matrixify_charts_per_row":3,"matrixify_cell_title_template":"","query_mode":"aggregate","groupby":["currency"],"time_grain_sqla":"P1D","temporal_columns_lookup":{"tx_date":true,"created_at":true},"metrics":["turnover_amount","turnover_tgrk"],"all_columns":[],"percent_metrics":[],"adhoc_filters":[{"clause":"WHERE","subject":"tx_date","operator":"TEMPORAL_RANGE","comparator":"No
-  filter","expressionType":"SIMPLE"}],"timeseries_limit_metric":"turnover_tgrk","order_by_cols":[],"order_desc":true,"server_pagination":false,"server_page_length":10,"row_limit":10000,"percent_metric_calculation":"row_limit","show_totals":false,"table_timestamp_format":"smart_date","include_search":false,"allow_rearrange_columns":false,"allow_render_html":true,"show_cell_bars":true,"align_pn":false,"color_pn":true,"comparison_color_enabled":false,"comparison_color_scheme":"Green","comparison_type":"values","extra_form_data":{},"dashboards":[1],"force":false,"result_format":"json","result_type":"full"},"result_format":"json","result_type":"full"}'
+  annotation_layers: []
+query_context: '{"datasource": {"id": 2, "type": "table"}, "force": false, "queries":
+  [{"filters": [{"col": "tx_date", "op": "TEMPORAL_RANGE", "val": "No filter"}], "extras":
+  {"time_grain_sqla": "P1D", "having": "", "where": ""}, "applied_time_extras": {},
+  "columns": ["currency"], "metrics": ["turnover_amount", "turnover_tgrk"], "orderby":
+  [["turnover_tgrk", false]], "annotation_layers": [], "row_limit": 10000, "series_limit":
+  0, "series_limit_metric": "turnover_tgrk", "group_others_when_limit_reached": false,
+  "order_desc": true, "url_params": {}, "custom_params": {}, "custom_form_data": {},
+  "post_processing": [], "time_offsets": []}], "form_data": {"datasource": "2__table",
+  "viz_type": "table", "matrixify_enable": false, "matrixify_mode_columns": "disabled",
+  "matrixify_dimension_selection_mode_columns": "members", "matrixify_dimension_columns":
+  {"dimension": "", "values": []}, "matrixify_topn_value_columns": 10, "matrixify_all_sort_by_columns":
+  "a_to_z", "matrixify_topn_order_columns": true, "matrixify_show_column_headers":
+  true, "matrixify_fit_columns_dynamically": true, "matrixify_mode_rows": "disabled",
+  "matrixify_dimension_selection_mode_rows": "members", "matrixify_dimension_rows":
+  {"dimension": "", "values": []}, "matrixify_topn_value_rows": 10, "matrixify_all_sort_by_rows":
+  "a_to_z", "matrixify_topn_order_rows": true, "matrixify_show_row_labels": true,
+  "matrixify_row_height": 300, "matrixify_charts_per_row": 3, "matrixify_cell_title_template":
+  "", "query_mode": "aggregate", "groupby": ["currency"], "time_grain_sqla": "P1D",
+  "temporal_columns_lookup": {"tx_date": true, "created_at": true}, "metrics": ["turnover_amount",
+  "turnover_tgrk"], "all_columns": [], "percent_metrics": [], "adhoc_filters": [{"clause":
+  "WHERE", "subject": "tx_date", "operator": "TEMPORAL_RANGE", "comparator": "No filter",
+  "expressionType": "SIMPLE"}], "timeseries_limit_metric": "turnover_tgrk", "order_by_cols":
+  [], "order_desc": true, "server_pagination": false, "server_page_length": 10, "row_limit":
+  10000, "percent_metric_calculation": "row_limit", "show_totals": false, "table_timestamp_format":
+  "smart_date", "include_search": false, "allow_rearrange_columns": false, "allow_render_html":
+  true, "show_cell_bars": true, "align_pn": false, "color_pn": true, "comparison_color_enabled":
+  false, "comparison_color_scheme": "Green", "comparison_type": "values", "extra_form_data":
+  {}, "dashboards": [1], "force": false, "result_format": "json", "result_type": "full"},
+  "result_format": "json", "result_type": "full"}'
 cache_timeout: null
 uuid: 729bd48d-0a93-4f0b-a361-125292b483a3
 version: 1.0.0

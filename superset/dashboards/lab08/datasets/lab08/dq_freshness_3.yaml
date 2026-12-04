@@ -8,7 +8,8 @@ cache_timeout: null
 catalog: null
 schema: lab08
 sql: "select\tminutes_since_check\n\t    , check_status\n\t    ,\tminutes_since_load\n\
-  \t    ,\tload_status\nfrom\t  lab08.dq_freshness "
+  \t    ,\tload_status\n\t    , minutes_since_stream\n\t    , stream_status\nfrom\t\
+  \  lab08.dq_freshness "
 params: null
 template_params: null
 filter_select_enabled: true
@@ -26,7 +27,7 @@ metrics:
   description: null
   d3format: null
   currency: null
-  extra: null
+  extra: {}
   warning_text: null
 columns:
 - column_name: minutes_since_load
@@ -37,12 +38,51 @@ columns:
   advanced_data_type: null
   groupby: true
   filterable: true
-  expression: null
+  expression: ''
   description: null
   python_date_format: null
   datetime_format: null
-  extra: null
+  extra: {}
 - column_name: minutes_since_check
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: Nullable(Int64)
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: ''
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: {}
+- column_name: load_status
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: String
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: ''
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: {}
+- column_name: check_status
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: String
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: ''
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: {}
+- column_name: minutes_since_stream
   verbose_name: null
   is_dttm: false
   is_active: true
@@ -54,8 +94,8 @@ columns:
   description: null
   python_date_format: null
   datetime_format: null
-  extra: null
-- column_name: load_status
+  extra: {}
+- column_name: stream_status
   verbose_name: null
   is_dttm: false
   is_active: true
@@ -67,19 +107,6 @@ columns:
   description: null
   python_date_format: null
   datetime_format: null
-  extra: null
-- column_name: check_status
-  verbose_name: null
-  is_dttm: false
-  is_active: true
-  type: String
-  advanced_data_type: null
-  groupby: true
-  filterable: true
-  expression: null
-  description: null
-  python_date_format: null
-  datetime_format: null
-  extra: null
+  extra: {}
 version: 1.0.0
 database_uuid: de98cd84-e978-42cd-9edb-941ae342b50b
