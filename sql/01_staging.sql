@@ -193,13 +193,15 @@ files AS (
     SELECT _path AS f_path, toInt64(ifNull(_size, 0)) AS f_bytes FROM lab08.src_files
 )
 SELECT
-    multiIf(f_path LIKE '%/batch/%',                        'transactions',
-            f_path LIKE '%/cancellations/%',                'cancellations',
-            f_path LIKE '%/exchange_rates/%',               'exchange_rates',
-            endsWith(f_path, '/reference/users.jsonl'),      'users',
-            endsWith(f_path, '/reference/test_users.jsonl'), 'test_users',
-            endsWith(f_path, '/reference/promo_codes.jsonl'),'promo_codes',
-                                                             'other')       AS kind,
+    -- вид файла — по тем же шаблонам путей, что у таблиц src_* (от корня бакета).
+    -- Все остальное в бакете (чужие папки, копия сэмпла) — 'other', загрузчик его не трогает
+    multiIf(match(f_path, '^[^/]+/batch/day=[^/]+/slot=[^/]+/transactions\\.jsonl$'),       'transactions',
+            match(f_path, '^[^/]+/cancellations/day=[^/]+/cancellations\\.jsonl$'),         'cancellations',
+            match(f_path, '^[^/]+/exchange_rates/day=[^/]+/rates\\.jsonl$'),                'exchange_rates',
+            match(f_path, '^[^/]+/reference/users\\.jsonl$'),                              'users',
+            match(f_path, '^[^/]+/reference/test_users\\.jsonl$'),                         'test_users',
+            match(f_path, '^[^/]+/reference/promo_codes\\.jsonl$'),                        'promo_codes',
+                                                                                             'other') AS kind,
     f_path                                                                  AS path,
     f_bytes                                                                 AS s3_bytes,
     toInt64(l_bytes)                                                        AS loaded_bytes,
