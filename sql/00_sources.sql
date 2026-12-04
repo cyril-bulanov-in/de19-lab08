@@ -8,9 +8,11 @@
 --   envsubst < 00_sources.sql | clickhouse-client ... --multiquery
 --
 -- Таблицы данных не хранят: каждый запрос читает файлы из S3.
--- Шаблоны путей (*) требуют, чтобы бакет отдавал список файлов. MinIO отдает;
--- отдаст ли боевой бакет VK Cloud — проверим, когда его откроют.
+-- Шаблоны путей (*) требуют, чтобы бакет отдавал список файлов: MinIO и боевой
+-- бакет VK Cloud отдают (проверено 2026-12-03).
 -- Виртуальная колонка _path — путь к файлу, из него берем слот и день.
+-- src_files — список всех файлов бакета с размерами (формат One: одна строка на файл,
+-- содержимое не читается). По нему загрузчик решает, какие файлы (пере)загрузить.
 -- =============================================================================
 
 CREATE DATABASE IF NOT EXISTS lab08;
@@ -21,6 +23,7 @@ DROP TABLE IF EXISTS lab08.src_exchange_rates;
 DROP TABLE IF EXISTS lab08.src_users;
 DROP TABLE IF EXISTS lab08.src_test_users;
 DROP TABLE IF EXISTS lab08.src_promo_codes;
+DROP TABLE IF EXISTS lab08.src_files;
 
 CREATE TABLE lab08.src_transactions (line String)
 ENGINE = S3('${LAB08_S3_URL}batch/day=*/slot=*/transactions.jsonl', NOSIGN, 'LineAsString');
@@ -39,3 +42,8 @@ ENGINE = S3('${LAB08_S3_URL}reference/test_users.jsonl', NOSIGN, 'LineAsString')
 
 CREATE TABLE lab08.src_promo_codes (line String)
 ENGINE = S3('${LAB08_S3_URL}reference/promo_codes.jsonl', NOSIGN, 'LineAsString');
+
+-- список файлов: ** — все файлы бакета рекурсивно; читать с SETTINGS s3_skip_empty_files = 0,
+-- иначе пустые файлы в список не попадут
+CREATE TABLE lab08.src_files (dummy UInt8)
+ENGINE = S3('${LAB08_S3_URL}**', NOSIGN, 'One');

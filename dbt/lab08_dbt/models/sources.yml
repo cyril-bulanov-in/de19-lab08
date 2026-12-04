@@ -14,3 +14,5 @@ sources:
       - name: stg_users
       - name: stg_test_users
       - name: stg_promo_codes
+      - name: v_s3_files
+        description: View сверки файлов S3 со staging (размер в S3 против загруженных байт), см. 01_staging.sql

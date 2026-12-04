@@ -1,15 +1,26 @@
 -- Проверки качества данных по дням (БТ-08): одна строка = день × проверка.
 --   kind = share        доля против ожидаемой: OK, если |факт − ожидание| <= max(ожидание / 2, 1 п.п.), иначе WARN
 --   kind = files        файлов слотов за день против ожидаемых: меньше — FAIL (отсутствие файла — ошибка по БТ)
+-- files_unsynced: файлы дня, у которых размер в S3 не совпал с загруженным (после загрузки должно быть 0) — FAIL
 --   kind = warn_if_any  любое ненулевое число — WARN
 --   kind = fail_if_any  любое ненулевое число — FAIL
 --   kind = info         только показываем значение, статус INFO, на закрытие дня не влияет
 -- FAIL за день не дает закрыть день (is_day_closed в mart_transactions).
+-- Сверка батча и стрима (считаем только там, где стрим вообще есть):
+--   stream_only — есть в Kafka, нет в S3, хотя прошло больше 30 минут (батч опаздывает на слот + публикацию)
+--   batch_only  — есть в S3, нет в Kafka, начиная с часа после первого сообщения стрима
+--                 (раньше топик уже очищен по сроку хранения, и это не ошибка)
 -- checked_at — время сборки модели: по нему дашборд показывает, сколько минут назад были проверки.
--- s3_skip_empty_files = 0: иначе ClickHouse пропускает пустые файлы, и пустые ночные слоты считаются пропавшими
+-- s3_skip_empty_files = 0: иначе ClickHouse пропускает пустые файлы, и пустые слоты считаются пропавшими
 {{ config(order_by='(day, check_name)', query_settings={'s3_skip_empty_files': 0}) }}
 
-with tx as (
+with stream as (
+    select min(created_at) + interval 1 hour as s_start, count() as s_n
+    from {{ ref('core_transactions') }}
+    where in_stream = 1
+),
+
+tx as (
     select
         tx_date                                                             as t_day,
         avg(dq_user_empty)                                                  as t_user_empty,
@@ -22,17 +33,24 @@ with tx as (
                                                                             as t_promo_expired,
         avg(is_test)                                                        as t_test_share,
         sum(dq_rate_fallback)                                               as t_rate_fallback,
-        sum(dq_rate_missing)                                                as t_rate_missing
+        sum(dq_rate_missing)                                                as t_rate_missing,
+        countIf(in_stream = 1 and in_batch = 0 and created_at < now() - interval 30 minute)
+                                                                            as t_stream_only,
+        countIf(in_batch = 1 and in_stream = 0
+                and (select s_n from stream) > 0
+                and created_at >= (select s_start from stream))             as t_batch_only
     from {{ ref('core_transactions') }}
     group by tx_date
 ),
 
 files as (
-    -- формат One: одна строка на файл, даже пустой. По staging пустой файл не виден (в нем нет строк)
+    -- список файлов бакета со сверкой размеров (view v_s3_files). Пустые файлы тоже в списке
     select
-        toDate(extract(_path, 'day=([0-9]{4}-[0-9]{2}-[0-9]{2})'))          as f_day,
-        count()                                                             as f_files
-    from s3('{{ env_var("LAB08_S3_URL") }}batch/day=*/slot=*/transactions.jsonl', NOSIGN, 'One')
+        toDate(extract(path, 'day=([0-9]{4}-[0-9]{2}-[0-9]{2})'))          as f_day,
+        countIf(kind = 'transactions')                                      as f_files,
+        countIf(is_synced = 0)                                              as f_unsynced
+    from {{ source('stg', 'v_s3_files') }}
+    where kind in ('transactions', 'cancellations', 'exchange_rates')
     group by f_day
 ),
 
@@ -54,6 +72,7 @@ wide as (
         days.day                                                            as day,
         tx.*,
         files.f_files                                                       as f_files,
+        files.f_unsynced                                                    as f_unsynced,
         -- сколько файлов уже должно быть: за прошлые дни 144, за сегодня — по прошедшим слотам
         -- (минус один слот на публикацию)
         least(144, greatest(0, intDiv(dateDiff('minute', toDateTime(days.day, 'UTC'), now('UTC')), 10) - 1))
@@ -82,9 +101,12 @@ checks as (
         ('promo_expired_share',  'info',        toFloat64(t_promo_expired),   0.02),
         ('test_users_share',     'share',       toFloat64(t_test_share),      if(toDayOfWeek(day) >= 6, 0.0, 0.20)),
         ('slot_files',           'files',       toFloat64(f_files),           toFloat64(f_expected)),
+        ('files_unsynced',       'fail_if_any', toFloat64(f_unsynced),        0.0),
         ('orphan_cancellations', 'warn_if_any', toFloat64(o_cancels),         0.0),
         ('rate_fallback',        'warn_if_any', toFloat64(t_rate_fallback),   0.0),
-        ('rate_missing',         'fail_if_any', toFloat64(t_rate_missing),    0.0)
+        ('rate_missing',         'fail_if_any', toFloat64(t_rate_missing),    0.0),
+        ('stream_only',          'warn_if_any', toFloat64(t_stream_only),     0.0),
+        ('batch_only',           'warn_if_any', toFloat64(t_batch_only),      0.0)
     ] as c
 )
 

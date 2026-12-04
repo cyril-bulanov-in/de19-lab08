@@ -14,18 +14,22 @@ DBT_EXE = os.environ["LAB08_DBT_EXECUTABLE"]
 
 
 def load_staging():
-    """Выполняет запросы из load_staging.sql по одному."""
+    """Выполняет запросы из load_staging.sql по одному и пишет в лог, сколько файлов загрузили."""
     client = clickhouse_connect.get_client(
         host=os.environ["LAB08_CH_HOST"],
         port=int(os.environ["LAB08_CH_HTTP_PORT"]),
         username=os.environ["LAB08_CH_USER"],
         password=os.environ["LAB08_CH_PASSWORD"],
+        # иначе ClickHouse не видит пустые файлы S3 и сверка размеров врет
+        settings={"s3_skip_empty_files": 0},
     )
     for statement in SQL_FILE.read_text().split(";"):
         code = "\n".join(line for line in statement.splitlines() if not line.strip().startswith("--")).strip()
         if code:
             print(code.splitlines()[0])
             client.command(code)
+    queue = client.query("SELECT kind, count() FROM lab08.load_queue GROUP BY kind ORDER BY kind")
+    print("загружено файлов:", queue.result_rows or "ничего нового")
 
 
 with DAG(

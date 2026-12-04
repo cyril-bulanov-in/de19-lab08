@@ -16,10 +16,14 @@
 --   * slot: начало десятиминутного слота (UTC) для транзакций,
 --     начало дня для дневных файлов. Для Kafka — по времени события.
 --   * source_ref: путь к файлу в S3 или "топик/партиция/смещение" для Kafka.
+--   * raw_bytes = длина raw. Сумма raw_bytes + число строк по файлу должна совпасть
+--     с размером файла в S3 (view v_s3_files): так видно новые, недогруженные
+--     и измененные после загрузки файлы.
 -- =============================================================================
 
 CREATE DATABASE IF NOT EXISTS lab08;
 
+DROP VIEW IF EXISTS lab08.v_s3_files;
 DROP TABLE IF EXISTS lab08.stg_transactions;
 DROP TABLE IF EXISTS lab08.stg_cancellations;
 DROP TABLE IF EXISTS lab08.stg_exchange_rates;
@@ -33,6 +37,7 @@ DROP TABLE IF EXISTS lab08.stg_promo_codes;
 CREATE TABLE lab08.stg_transactions
 (
     raw              String,
+    raw_bytes        UInt32 MATERIALIZED length(raw),  -- для сверки с размером файла в S3
     source           LowCardinality(String),           -- 's3' | 'kafka'
     slot             DateTime('UTC'),
     source_ref       String,
@@ -61,6 +66,7 @@ ORDER BY (slot, row_hash);
 CREATE TABLE lab08.stg_cancellations
 (
     raw                     String,
+    raw_bytes               UInt32 MATERIALIZED length(raw),  -- для сверки с размером файла в S3
     source                  LowCardinality(String),
     slot                    DateTime('UTC'),
     source_ref              String,
@@ -86,6 +92,7 @@ ORDER BY (slot, row_hash);
 CREATE TABLE lab08.stg_exchange_rates
 (
     raw            String,
+    raw_bytes      UInt32 MATERIALIZED length(raw),  -- для сверки с размером файла в S3
     source         LowCardinality(String),
     slot           DateTime('UTC'),
     source_ref     String,
@@ -104,13 +111,13 @@ PARTITION BY (source, toYYYYMMDD(slot))
 ORDER BY (slot, row_hash);
 
 -- -----------------------------------------------------------------------------
--- Справочники: грузятся один раз, только из S3; слотов и партиций нет.
--- Если справочник обновят, новые строки добавятся рядом со старыми;
--- актуальную версию записи выбирает следующий слой по loaded_at.
+-- Справочники: только из S3; слотов и партиций нет. Если файл справочника изменится,
+-- загрузчик удалит его строки и загрузит файл заново (см. v_s3_files).
 -- -----------------------------------------------------------------------------
 CREATE TABLE lab08.stg_users
 (
     raw          String,
+    raw_bytes    UInt32 MATERIALIZED length(raw),  -- для сверки с размером файла в S3
     source_ref   String,
     loaded_at    DateTime64(3, 'UTC') DEFAULT now64(3),
 
@@ -128,6 +135,7 @@ ORDER BY row_hash;
 CREATE TABLE lab08.stg_test_users
 (
     raw            String,
+    raw_bytes      UInt32 MATERIALIZED length(raw),  -- для сверки с размером файла в S3
     source_ref     String,
     loaded_at      DateTime64(3, 'UTC') DEFAULT now64(3),
 
@@ -142,6 +150,7 @@ ORDER BY row_hash;
 CREATE TABLE lab08.stg_promo_codes
 (
     raw           String,
+    raw_bytes     UInt32 MATERIALIZED length(raw),  -- для сверки с размером файла в S3
     source_ref    String,
     loaded_at     DateTime64(3, 'UTC') DEFAULT now64(3),
 
@@ -155,3 +164,45 @@ CREATE TABLE lab08.stg_promo_codes
 )
 ENGINE = ReplacingMergeTree(loaded_at)
 ORDER BY row_hash;
+
+-- -----------------------------------------------------------------------------
+-- Сверка файлов S3 со staging: по каждому файлу бакета — сколько байт в S3
+-- и сколько байт из него загружено (строки + переводы строк).
+-- is_synced = 1: файл загружен полностью и не менялся. Иначе загрузчик его
+-- (пере)загружает: новый, недогруженный или измененный после загрузки.
+-- Последняя строка файла может быть без перевода строки, отсюда разница 0 или -1.
+-- Читать с SETTINGS s3_skip_empty_files = 0.
+-- -----------------------------------------------------------------------------
+CREATE VIEW lab08.v_s3_files AS
+WITH
+loaded AS (
+    SELECT source_ref AS l_path, sum(raw_bytes) + count() AS l_bytes
+    FROM lab08.stg_transactions WHERE source = 's3' GROUP BY source_ref
+    UNION ALL
+    SELECT source_ref, sum(raw_bytes) + count() FROM lab08.stg_cancellations  WHERE source = 's3' GROUP BY source_ref
+    UNION ALL
+    SELECT source_ref, sum(raw_bytes) + count() FROM lab08.stg_exchange_rates WHERE source = 's3' GROUP BY source_ref
+    UNION ALL
+    SELECT source_ref, sum(raw_bytes) + count() FROM lab08.stg_users       GROUP BY source_ref
+    UNION ALL
+    SELECT source_ref, sum(raw_bytes) + count() FROM lab08.stg_test_users  GROUP BY source_ref
+    UNION ALL
+    SELECT source_ref, sum(raw_bytes) + count() FROM lab08.stg_promo_codes GROUP BY source_ref
+),
+files AS (
+    SELECT _path AS f_path, toInt64(ifNull(_size, 0)) AS f_bytes FROM lab08.src_files
+)
+SELECT
+    multiIf(f_path LIKE '%/batch/%',                        'transactions',
+            f_path LIKE '%/cancellations/%',                'cancellations',
+            f_path LIKE '%/exchange_rates/%',               'exchange_rates',
+            endsWith(f_path, '/reference/users.jsonl'),      'users',
+            endsWith(f_path, '/reference/test_users.jsonl'), 'test_users',
+            endsWith(f_path, '/reference/promo_codes.jsonl'),'promo_codes',
+                                                             'other')       AS kind,
+    f_path                                                                  AS path,
+    f_bytes                                                                 AS s3_bytes,
+    toInt64(l_bytes)                                                        AS loaded_bytes,
+    toUInt8((s3_bytes - loaded_bytes) IN (0, -1))                           AS is_synced
+FROM files
+LEFT JOIN loaded ON loaded.l_path = files.f_path;
