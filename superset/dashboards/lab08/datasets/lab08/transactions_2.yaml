@@ -100,6 +100,16 @@ metrics:
   extra:
     warning_markdown: ''
   warning_text: null
+- metric_name: avg_check
+  verbose_name: Average check, TGRK
+  metric_type: null
+  expression: sum(revenue_gross_tgrk) / nullIf(sum(purchase_cnt), 0)
+  description: null
+  d3format: ',.1f'
+  currency: null
+  extra:
+    warning_markdown: ''
+  warning_text: null
 - metric_name: purchase_day_avg
   verbose_name: Purchases per day, avg
   metric_type: null
@@ -220,6 +230,26 @@ metrics:
   extra:
     warning_markdown: ''
   warning_text: null
+- metric_name: active_users
+  verbose_name: Active users
+  metric_type: null
+  expression: uniqExactIf(user_id, status_group = 'success')
+  description: null
+  d3format: ',.0f'
+  currency: null
+  extra:
+    warning_markdown: ''
+  warning_text: null
+- metric_name: success_tx
+  verbose_name: Successful transactions
+  metric_type: null
+  expression: sumIf(tx_cnt, status_group = 'success')
+  description: null
+  d3format: ',.0f'
+  currency: null
+  extra:
+    warning_markdown: ''
+  warning_text: null
 - metric_name: hours_to_cancel
   verbose_name: Avg time to cancel, h
   metric_type: null
@@ -229,33 +259,6 @@ metrics:
   currency: null
   extra:
     warning_markdown: ''
-  warning_text: null
-- metric_name: avg_check
-  verbose_name: Average check, TGRK
-  metric_type: null
-  expression: sum(revenue_gross_tgrk) / nullIf(sum(purchase_cnt), 0)
-  description: null
-  d3format: ',.1f'
-  currency: null
-  extra: {}
-  warning_text: null
-- metric_name: active_users
-  verbose_name: Active users
-  metric_type: null
-  expression: uniqExactIf(user_id, status_group = 'success')
-  description: null
-  d3format: ',.0f'
-  currency: null
-  extra: {}
-  warning_text: null
-- metric_name: success_tx
-  verbose_name: Successful transactions
-  metric_type: null
-  expression: sumIf(tx_cnt, status_group = 'success')
-  description: null
-  d3format: ',.0f'
-  currency: null
-  extra: {}
   warning_text: null
 - metric_name: revenue_gross
   verbose_name: Gross revenue, TGRK
@@ -368,6 +371,19 @@ metrics:
     warning_markdown: ''
   warning_text: null
 columns:
+- column_name: <new column>
+  verbose_name: day_status
+  is_dttm: false
+  is_active: true
+  type: null
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: if(is_day_closed = 1, 'closed', 'preliminary')
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: {}
 - column_name: turnover_amount
   verbose_name: null
   is_dttm: false

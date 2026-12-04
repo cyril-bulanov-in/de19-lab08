@@ -201,6 +201,22 @@ position:
     - TAB-00sGX7LJ9jYbYSJ--Kw1K
     - ROW-Sg3NH3sBHYUZCEBWp1HoI
     type: CHART
+  CHART-explore-20-1:
+    children: []
+    id: CHART-explore-20-1
+    meta:
+      chartId: 20
+      height: 50
+      sliceName: P-02 Pulse
+      uuid: b0207c03-8132-4c2d-9397-b6d186f60642
+      width: 6
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-YDLrgo2oqrXPBgfReU7uq
+    - TAB-qTvP5bwgEE0o52ENe_Jj1
+    - ROW-RquSX7Ma39QjesY8X1ZyI
+    type: CHART
   CHART-explore-3-1:
     children: []
     id: CHART-explore-3-1
@@ -332,6 +348,7 @@ position:
   GRID_ID:
     children:
     - TABS-YDLrgo2oqrXPBgfReU7uq
+    - ROW-N-ZHYU4C7A
     id: GRID_ID
     parents:
     - ROOT_ID
@@ -371,6 +388,19 @@ position:
     - GRID_ID
     - TABS-YDLrgo2oqrXPBgfReU7uq
     - TAB-7rr1vs1w_vPul-3MkAzmZ
+    type: ROW
+  ROW-RquSX7Ma39QjesY8X1ZyI:
+    children:
+    - CHART-explore-20-1
+    - CHART-21
+    id: ROW-RquSX7Ma39QjesY8X1ZyI
+    meta:
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-YDLrgo2oqrXPBgfReU7uq
+    - TAB-qTvP5bwgEE0o52ENe_Jj1
     type: ROW
   ROW-S2a5FGGQ_u3w9zhPx3Qt0:
     children:
@@ -532,6 +562,19 @@ position:
     - GRID_ID
     - TABS-YDLrgo2oqrXPBgfReU7uq
     type: TAB
+  TAB-qTvP5bwgEE0o52ENe_Jj1:
+    children:
+    - ROW-RquSX7Ma39QjesY8X1ZyI
+    id: TAB-qTvP5bwgEE0o52ENe_Jj1
+    meta:
+      defaultText: Tab title
+      placeholder: Tab title
+      text: Pulse
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-YDLrgo2oqrXPBgfReU7uq
+    type: TAB
   TABS-YDLrgo2oqrXPBgfReU7uq:
     children:
     - TAB-f2OAZVyl9i4TH285KVKXV
@@ -540,20 +583,56 @@ position:
     - TAB-7rr1vs1w_vPul-3MkAzmZ
     - TAB-0fkQTJKdypJlFZ5j2zpsh
     - TAB-4U2LkMJOeGnI00i54z0cw
+    - TAB-qTvP5bwgEE0o52ENe_Jj1
     id: TABS-YDLrgo2oqrXPBgfReU7uq
     meta: {}
     parents:
     - ROOT_ID
     - GRID_ID
     type: TABS
+  CHART-21:
+    type: CHART
+    id: CHART-21
+    children: []
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TAB-qTvP5bwgEE0o52ENe_Jj1
+    - ROW-RquSX7Ma39QjesY8X1ZyI
+    meta:
+      width: 4
+      height: 50
+      chartId: 21
+      sliceName: P-02 Stream lag, sec
+  ROW-N-ZHYU4C7A:
+    children:
+    - CHART-XABZMOEI
+    id: ROW-N-ZHYU4C7A
+    meta:
+      '0': ROOT_ID
+      background: BACKGROUND_TRANSPARENT
+    type: ROW
+    parents:
+    - ROOT_ID
+    - GRID_ID
+  CHART-XABZMOEI:
+    children: []
+    id: CHART-XABZMOEI
+    meta:
+      chartId: 21
+      height: 50
+      sliceName: P-02 Stream lag, sec
+      uuid: d437f9da-db4c-474b-ba57-2781cf8e0d1a
+      width: 4
+    type: CHART
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-N-ZHYU4C7A
 metadata:
   color_scheme_domain: []
   shared_label_colors: []
-  map_label_colors:
-    success: '#1FA8C9'
-    failed: '#454E7C'
-    revenue_gross: '#1FA8C9'
-    revenue_net: '#454E7C'
+  map_label_colors: {}
   label_colors: {}
   native_filter_configuration:
   - id: NATIVE_FILTER-2_gxIk3uvhFpJPNvfN-cn
@@ -616,13 +695,15 @@ metadata:
     - 17
     - 18
     - 19
+    - 20
     tabsInScope:
-    - TAB-00sGX7LJ9jYbYSJ--Kw1K
+    - TAB-4U2LkMJOeGnI00i54z0cw
     - TAB-CNW-Fj84EJ6NITuBgfIke
+    - TAB-f2OAZVyl9i4TH285KVKXV
     - TAB-7rr1vs1w_vPul-3MkAzmZ
     - TAB-0fkQTJKdypJlFZ5j2zpsh
-    - TAB-f2OAZVyl9i4TH285KVKXV
-    - TAB-4U2LkMJOeGnI00i54z0cw
+    - TAB-00sGX7LJ9jYbYSJ--Kw1K
+    - TAB-qTvP5bwgEE0o52ENe_Jj1
   - name: Date
     filterType: filter_time
     description: ''
@@ -657,13 +738,15 @@ metadata:
     - 17
     - 18
     - 19
+    - 20
     tabsInScope:
-    - TAB-00sGX7LJ9jYbYSJ--Kw1K
+    - TAB-4U2LkMJOeGnI00i54z0cw
     - TAB-CNW-Fj84EJ6NITuBgfIke
+    - TAB-f2OAZVyl9i4TH285KVKXV
     - TAB-7rr1vs1w_vPul-3MkAzmZ
     - TAB-0fkQTJKdypJlFZ5j2zpsh
-    - TAB-f2OAZVyl9i4TH285KVKXV
-    - TAB-4U2LkMJOeGnI00i54z0cw
+    - TAB-00sGX7LJ9jYbYSJ--Kw1K
+    - TAB-qTvP5bwgEE0o52ENe_Jj1
   - id: NATIVE_FILTER-NU3bDBkySo9fYZ-EIlOqu
     type: NATIVE_FILTER
     name: Status
@@ -702,21 +785,23 @@ metadata:
     sortMetric: null
     chartsInScope:
     - 1
-    - 2
+    - 3
+    - 6
+    - 7
+    - 10
+    - 11
     - 13
-    - 14
-    - 15
     - 16
-    - 17
     - 18
-    - 19
+    - 20
     tabsInScope:
-    - TAB-00sGX7LJ9jYbYSJ--Kw1K
-    - TAB-f2OAZVyl9i4TH285KVKXV
     - TAB-4U2LkMJOeGnI00i54z0cw
+    - TAB-f2OAZVyl9i4TH285KVKXV
+    - TAB-00sGX7LJ9jYbYSJ--Kw1K
+    - TAB-qTvP5bwgEE0o52ENe_Jj1
   chart_configuration:
-    '16':
-      id: 16
+    '1':
+      id: 1
       crossFilters:
         scope: global
         chartsInScope:
@@ -738,8 +823,9 @@ metadata:
         - 17
         - 18
         - 19
-    '11':
-      id: 11
+        - 20
+    '2':
+      id: 2
       crossFilters:
         scope: global
         chartsInScope:
@@ -761,29 +847,7 @@ metadata:
         - 17
         - 18
         - 19
-    '17':
-      id: 17
-      crossFilters:
-        scope: global
-        chartsInScope:
-        - 1
-        - 2
-        - 4
-        - 5
-        - 6
-        - 7
-        - 8
-        - 9
-        - 10
-        - 11
-        - 12
-        - 13
-        - 14
-        - 15
-        - 16
-        - 17
-        - 18
-        - 19
+        - 20
     '8':
       id: 8
       crossFilters:
@@ -792,75 +856,6 @@ metadata:
         - 1
         - 2
         - 3
-        - 5
-        - 6
-        - 7
-        - 8
-        - 9
-        - 10
-        - 11
-        - 12
-        - 13
-        - 14
-        - 15
-        - 16
-        - 17
-        - 18
-        - 19
-    '19':
-      id: 19
-      crossFilters:
-        scope: global
-        chartsInScope:
-        - 1
-        - 2
-        - 3
-        - 4
-        - 6
-        - 7
-        - 8
-        - 9
-        - 10
-        - 11
-        - 12
-        - 13
-        - 14
-        - 15
-        - 16
-        - 17
-        - 18
-        - 19
-    '14':
-      id: 14
-      crossFilters:
-        scope: global
-        chartsInScope:
-        - 1
-        - 2
-        - 3
-        - 4
-        - 5
-        - 7
-        - 8
-        - 9
-        - 10
-        - 11
-        - 12
-        - 13
-        - 14
-        - 15
-        - 16
-        - 17
-        - 18
-        - 19
-    '2':
-      id: 2
-      crossFilters:
-        scope: global
-        chartsInScope:
-        - 1
-        - 2
-        - 3
         - 4
         - 5
         - 6
@@ -876,6 +871,7 @@ metadata:
         - 17
         - 18
         - 19
+        - 20
     '9':
       id: 9
       crossFilters:
@@ -899,8 +895,33 @@ metadata:
         - 17
         - 18
         - 19
-    '12':
-      id: 12
+        - 20
+    '10':
+      id: 10
+      crossFilters:
+        scope: global
+        chartsInScope:
+        - 1
+        - 2
+        - 3
+        - 4
+        - 5
+        - 6
+        - 7
+        - 8
+        - 9
+        - 11
+        - 12
+        - 13
+        - 14
+        - 15
+        - 16
+        - 17
+        - 18
+        - 19
+        - 20
+    '11':
+      id: 11
       crossFilters:
         scope: global
         chartsInScope:
@@ -922,8 +943,81 @@ metadata:
         - 17
         - 18
         - 19
-    '1':
-      id: 1
+        - 20
+    '12':
+      id: 12
+      crossFilters:
+        scope: global
+        chartsInScope:
+        - 1
+        - 2
+        - 3
+        - 4
+        - 5
+        - 6
+        - 7
+        - 8
+        - 9
+        - 10
+        - 11
+        - 13
+        - 14
+        - 15
+        - 16
+        - 17
+        - 18
+        - 19
+        - 20
+    '14':
+      id: 14
+      crossFilters:
+        scope: global
+        chartsInScope:
+        - 1
+        - 2
+        - 3
+        - 4
+        - 5
+        - 6
+        - 7
+        - 8
+        - 9
+        - 10
+        - 11
+        - 12
+        - 13
+        - 15
+        - 16
+        - 17
+        - 18
+        - 19
+        - 20
+    '16':
+      id: 16
+      crossFilters:
+        scope: global
+        chartsInScope:
+        - 1
+        - 2
+        - 3
+        - 4
+        - 5
+        - 6
+        - 7
+        - 8
+        - 9
+        - 10
+        - 11
+        - 12
+        - 13
+        - 14
+        - 15
+        - 17
+        - 18
+        - 19
+        - 20
+    '17':
+      id: 17
       crossFilters:
         scope: global
         chartsInScope:
@@ -945,6 +1039,7 @@ metadata:
         - 16
         - 18
         - 19
+        - 20
     '18':
       id: 18
       crossFilters:
@@ -968,8 +1063,9 @@ metadata:
         - 16
         - 17
         - 19
-    '10':
-      id: 10
+        - 20
+    '19':
+      id: 19
       crossFilters:
         scope: global
         chartsInScope:
@@ -991,6 +1087,31 @@ metadata:
         - 16
         - 17
         - 18
+        - 20
+    '20':
+      id: 20
+      crossFilters:
+        scope: global
+        chartsInScope:
+        - 1
+        - 2
+        - 3
+        - 4
+        - 5
+        - 6
+        - 7
+        - 8
+        - 9
+        - 10
+        - 11
+        - 12
+        - 13
+        - 14
+        - 15
+        - 16
+        - 17
+        - 18
+        - 19
   global_chart_configuration:
     scope:
       rootPath:
@@ -1016,11 +1137,13 @@ metadata:
     - 17
     - 18
     - 19
+    - 20
   chart_customization_config: []
   color_scheme: ''
   refresh_frequency: 0
   expanded_slices: {}
   timed_refresh_immune_slices: []
   cross_filters_enabled: true
+  default_filters: '{}'
 theme_uuid: null
 version: 1.0.0
