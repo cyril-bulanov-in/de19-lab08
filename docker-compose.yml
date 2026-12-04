@@ -2,8 +2,9 @@
 #   cp .env.example .env   # и заполнить пароли
 #   docker compose up -d
 #
-# По умолчанию источник S3 — MinIO внутри стека с данными сэмпла (демо-режим).
-# Для боевого бакета поменять LAB08_S3_URL в .env.
+# Источники задаются в .env: боевой бакет S3 и топик Kafka курса.
+# Демо-режим без внешних источников: LAB08_S3_URL на MinIO внутри стека (сэмпл)
+# и пустой LAB08_KAFKA_BROKERS.
 # Порты на хосте сдвинуты (18123, 19000, ...): на сервере курса стандартные уже заняты.
 
 name: lab08
@@ -17,6 +18,9 @@ services:
       CLICKHOUSE_PASSWORD: ${LAB08_CH_PASSWORD}
       CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
       LAB08_S3_URL: ${LAB08_S3_URL}
+      LAB08_KAFKA_BROKERS: ${LAB08_KAFKA_BROKERS:-}
+      LAB08_KAFKA_TOPIC: ${LAB08_KAFKA_TOPIC:-}
+      LAB08_KAFKA_GROUP: ${LAB08_KAFKA_GROUP:-}
     ports:
       - "${CH_HTTP_PORT:-18123}:8123"
       - "${CH_NATIVE_PORT:-19000}:9000"
