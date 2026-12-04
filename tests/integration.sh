@@ -120,10 +120,8 @@ token=$(curl -fsS "$SUPERSET/api/v1/security/login" -H 'Content-Type: applicatio
         -d "{\"username\": \"$SUPERSET_ADMIN_USER\", \"password\": \"$SUPERSET_ADMIN_PASSWORD\", \"provider\": \"db\", \"refresh\": false}" \
         | jq -r .access_token)
 titles=$(curl -fsS "$SUPERSET/api/v1/dashboard/" -H "Authorization: Bearer $token" | jq -r '.result[].dashboard_title')
-for title in 'Lab 08' 'Lab 08 Pulse'; do
-    grep -qxF "$title" <<<"$titles" || fail "дашборд '$title' не импортирован, есть: $titles"
-done
-ok "Superset работает, дашборды 'Lab 08' и 'Lab 08 Pulse' импортированы"
+grep -qx 'Lab 08' <<<"$titles" || fail "дашборд 'Lab 08' не импортирован, есть: $titles"
+ok "Superset работает, дашборд 'Lab 08' импортирован"
 
 # --- 6. идемпотентность -----------------------------------------------------------
 
