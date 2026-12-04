@@ -133,3 +133,11 @@ volumes:
   minio_data:
   demo_bucket:
   superset_home:
+
+# Сеть стека с MTU 1450, как у сетевой карты сервера курса (у Docker по умолчанию 1500).
+# С 1500 большие ответы брокера Kafka теряются по дороге: подключение есть, а данные
+# не приходят (FetchRequest timeout). Меньший MTU безопасен и на машинах с 1500.
+networks:
+  default:
+    driver_opts:
+      com.docker.network.driver.mtu: "1450"
