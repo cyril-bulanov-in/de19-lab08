@@ -41,10 +41,11 @@ services:
   # Профиль demo: по умолчанию эти сервисы не запускаются (работаем с боевым бакетом).
   # Оставлены на случай недоступности боевого источника и для проверки с нуля.
 
-  # образ собирается локально из minio/Dockerfile (готовых образов MinIO больше нет)
+  # образ из GHCR, его собирает CI из minio/Dockerfile (готовых образов MinIO больше нет);
+  # собрать локально: docker compose --profile demo build minio
   minio:
     profiles: [demo]
-    image: lab08-minio:local
+    image: ghcr.io/cyril-bulanov-in/de19-lab08-minio:${LAB08_IMAGE_TAG:-latest}
     build: ./minio
     command: server /data --console-address :9001
     environment:
@@ -71,7 +72,7 @@ services:
   # создает бакет с публичным чтением и заливает в него сэмпл (одноразовый)
   minio-init:
     profiles: [demo]
-    image: lab08-minio:local
+    image: ghcr.io/cyril-bulanov-in/de19-lab08-minio:${LAB08_IMAGE_TAG:-latest}
     build: ./minio
     depends_on:
       minio:
@@ -93,8 +94,10 @@ services:
 
   # --- Оркестрация ----------------------------------------------------------------
 
+  # образы Airflow, Superset и MinIO собирает CI и публикует в GHCR (.github/workflows/ci.yml).
+  # LAB08_IMAGE_TAG — какой тег брать: latest (по умолчанию) или sha-<коммит> (так делает тест в CI)
   airflow:
-    image: ghcr.io/cyril-bulanov-in/de19-lab08-airflow:latest
+    image: ghcr.io/cyril-bulanov-in/de19-lab08-airflow:${LAB08_IMAGE_TAG:-latest}
     build:
       context: .
       dockerfile: airflow/Dockerfile
@@ -120,7 +123,7 @@ services:
   # --- Дашборд ---------------------------------------------------------------------
 
   superset:
-    image: lab08-superset:local
+    image: ghcr.io/cyril-bulanov-in/de19-lab08-superset:${LAB08_IMAGE_TAG:-latest}
     build: ./superset
     env_file: .env
     command: ["bash", "/app/lab08/start.sh"]

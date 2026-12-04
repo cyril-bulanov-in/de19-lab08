@@ -1,0 +1,137 @@
+# CI: сборка образов и интеграционный тест стека.
+#   images      — собирает образы Airflow, Superset и MinIO и публикует в GHCR
+#                 с тегами sha-<коммит> и latest;
+#   integration — поднимает весь стек в демо-режиме (MinIO с сэмплом, без Kafka) на образах
+#                 этого коммита и запускает tests/integration.sh.
+# Запускается на каждый push в main, кроме правок только документации, и вручную.
+name: ci
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+# новый push отменяет еще идущий прогон той же ветки
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  REGISTRY: ghcr.io/${{ github.repository }}
+
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-qemu-action@v3
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # amd64 — сервер и CI, arm64 — Mac на M-чипе
+      - name: Airflow
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: airflow/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}-airflow:latest
+            ${{ env.REGISTRY }}-airflow:sha-${{ github.sha }}
+          cache-from: type=gha,scope=airflow
+          cache-to: type=gha,scope=airflow,mode=max
+
+      - name: Superset
+        uses: docker/build-push-action@v6
+        with:
+          context: superset
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}-superset:latest
+            ${{ env.REGISTRY }}-superset:sha-${{ github.sha }}
+          cache-from: type=gha,scope=superset
+          cache-to: type=gha,scope=superset,mode=max
+
+      # MinIO собирается из исходников (готовых образов нет); только amd64:
+      # сборка Go под эмуляцией arm64 идет очень долго, а MinIO нужен только для демо и теста
+      - name: MinIO
+        uses: docker/build-push-action@v6
+        with:
+          context: minio
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}-minio:latest
+            ${{ env.REGISTRY }}-minio:sha-${{ github.sha }}
+          cache-from: type=gha,scope=minio
+          cache-to: type=gha,scope=minio,mode=max
+
+  integration:
+    needs: images
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # демо-режим: S3 — MinIO внутри стека, Kafka выключена; образы — этого коммита
+      - name: Prepare .env
+        run: |
+          cp .env.example .env
+          sed -i "s|^LAB08_S3_URL=.*|LAB08_S3_URL=http://minio:9000/npl-de-lab08-2026/|" .env
+          sed -i "s|^LAB08_KAFKA_BROKERS=.*|LAB08_KAFKA_BROKERS=|" .env
+          sed -i "s|^SUPERSET_SECRET_KEY=.*|SUPERSET_SECRET_KEY=$(openssl rand -hex 32)|" .env
+          echo "LAB08_IMAGE_TAG=sha-${GITHUB_SHA}" >> .env
+
+      - name: Pull images
+        run: docker compose --profile demo pull
+
+      # сначала демо-бакет целиком, потом остальной стек: первый прогон DAG'а должен увидеть все файлы
+      - name: Start demo bucket
+        run: |
+          docker compose --profile demo up -d --no-build minio demo-data minio-init
+          docker compose --profile demo wait minio-init
+          test "$(docker compose --profile demo ps -a minio-init --format '{{.ExitCode}}')" = "0"
+
+      - name: Start stack
+        run: docker compose up -d --no-build clickhouse airflow superset
+
+      - name: Integration test
+        run: bash tests/integration.sh
+
+      - name: Logs on failure
+        if: failure()
+        run: |
+          docker compose --profile demo ps -a
+          docker compose --profile demo logs --tail=200
+          mkdir -p artifacts
+          docker compose cp airflow:/opt/airflow/logs artifacts/airflow-logs || true
+
+      - name: Upload Airflow logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: airflow-logs
+          path: artifacts/

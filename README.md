@@ -38,7 +38,7 @@
 | Оркестрация | Airflow 2.9 |
 | Трансформации | dbt (`dbt-clickhouse`), в Airflow через Cosmos |
 | Дашборд | Superset 6.1 |
-| Развертывание | Docker Compose; образ Airflow собирает GitHub Actions и публикует в GHCR |
+| Развертывание | Docker Compose; образы Airflow, Superset и MinIO собирает GitHub Actions и публикует в GHCR, там же интеграционный тест |
 
 ## Запуск
 
@@ -51,11 +51,11 @@ docker compose up -d
 
 В `.env` заполнить пароли (`change-me`). Источники по умолчанию — боевой бакет S3 и топик Kafka курса.
 
-Образ Airflow лежит в GHCR (`ghcr.io/cyril-bulanov-in/de19-lab08-airflow`), пакет приватный. Перед первым запуском войти в GHCR или собрать образ локально:
+Образы Airflow, Superset и MinIO лежат в GHCR (`ghcr.io/cyril-bulanov-in/de19-lab08-*`), пакеты приватные. Перед первым запуском войти в GHCR или собрать образы локально:
 
 ```bash
 echo <PAT с правом read:packages> | docker login ghcr.io -u <логин GitHub> --password-stdin
-docker compose build airflow
+docker compose build airflow superset
 ```
 
 Достаточно одной из двух команд.
@@ -123,6 +123,17 @@ DAG `lab08_pipeline` запускается каждые 10 минут: зада
 
 Правку дашборда в интерфейсе нужно экспортировать (Dashboards → … → Export) и распаковать в `superset/dashboards/lab08/`, иначе следующий старт Superset ее перезапишет.
 
+## Проверка в CI
+
+На каждый push в `main` (кроме правок только документации) GitHub Actions ([`ci.yml`](.github/workflows/ci.yml)) собирает образы и поднимает весь стек в демо-режиме на образах этого коммита. Тест [`tests/integration.sh`](tests/integration.sh) проверяет:
+
+1. прогон DAG'а успешен;
+2. в staging ровно столько строк, сколько в файлах сэмпла, все файлы бакета сходятся по байтам;
+3. число транзакций совпадает во всех слоях, ключ витрины уникален;
+4. в проверках качества нет FAIL;
+5. Superset поднялся, дашборд `Lab 08` импортирован;
+6. идемпотентность: второй прогон ничего не загружает и не меняет цифры.
+
 ## Как вносить изменения на сервере
 
 Папки с DAG'ами и проектом dbt примонтированы в контейнер Airflow, поэтому код обновляется через `git pull`, без пересборки образа.
@@ -155,13 +166,14 @@ docker compose exec airflow bash -c "cd /opt/airflow/dbt/lab08_dbt && /opt/airfl
 | `dbt/lab08_dbt/` | dbt-проект: ядро, витрина, проверки качества, макрос инкремента |
 | `superset/` | Dockerfile, скрипт старта и экспорт дашборда |
 | `minio/`, `tools/`, `data/sample/` | Демо-источник: образ MinIO, скрипт раскладки сэмпла по структуре бакета, сэмпл курса |
-| `.github/workflows/` | Сборка образа Airflow и публикация в GHCR |
+| `.github/workflows/` | CI: сборка образов Airflow, Superset и MinIO, публикация в GHCR, интеграционный тест |
+| `tests/` | Интеграционный тест стека в демо-режиме |
 
 ## Документы
 
 | Документ | Что в нем |
 |---|---|
 | [docs/business-requirements.md](docs/business-requirements.md) | Бизнес-требования БТ-01…11, определения показателей, глоссарий |
-| [docs/tz.md](docs/tz.md) | Техническое задание: источники данных, их особенности |
-| [docs/nfr-draft.md](docs/nfr-draft.md) | Нефункциональные требования |
+| [docs/tz.md](docs/tz.md) | Техническое задание: ограничения, источники данных, функциональные требования, каталог показателей, приемка, трассировка |
+| [docs/nfr.md](docs/nfr.md) | Нефункциональные требования со статусом выполнения |
 | [docs/decisions.md](docs/decisions.md) | Журнал решений (ADR-01…18) |
