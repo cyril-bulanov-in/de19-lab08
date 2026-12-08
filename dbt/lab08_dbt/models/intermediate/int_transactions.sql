@@ -33,7 +33,7 @@ select  transaction_id   as s_transaction_id
     ,   status           as s_status
     ,   source           as s_source
     ,   loaded_at        as s_loaded_at
-    ,   -- какую версию транзакции брать: сначала по приоритету источника, потом самую свежую
+        -- какую версию транзакции брать: сначала по приоритету источника, потом самую свежую
     ,   (multiIf(source = 's3', 2, source = 'kafka', 1, 0), loaded_at) as s_pick
 from    {{ source('stg', 'stg_transactions') }} final
 where   json_ok = 1
@@ -50,7 +50,7 @@ where   json_ok = 1
 
 select  assumeNotNull(s_transaction_id)              as transaction_id
     ,   assumeNotNull(s_created_at)                  as created_at
-    ,   -- поля берем из выбранной версии транзакции (наибольший s_pick)
+        -- поля берем из выбранной версии транзакции (наибольший s_pick)
     ,   argMax(s_user_id,          s_pick)           as user_id
     ,   argMax(s_user_uuid,        s_pick)           as user_uuid
     ,   argMax(s_amount,           s_pick)           as amount
@@ -58,13 +58,13 @@ select  assumeNotNull(s_transaction_id)              as transaction_id
     ,   argMax(s_transaction_type, s_pick)           as transaction_type
     ,   argMax(s_promo_code_id,    s_pick)           as promo_code_id
     ,   argMax(s_status,           s_pick)           as status
-    ,   -- в каких источниках транзакция была (для сверки батча с потоком)
+        -- в каких источниках транзакция была (для сверки батча с потоком)
     ,   max(s_source = 's3')                         as in_batch
     ,   max(s_source = 'kafka')                      as in_stream
-    ,   -- источник выбранной версии. CAST — чтобы тип колонки остался String, как в таблице
+        -- источник выбранной версии. CAST — чтобы тип колонки остался String, как в таблице
     ,   CAST(argMax(s_source, s_pick) AS String)     as taken_from
     ,   min(s_loaded_at)                             as first_loaded_at
-    ,   -- водяной знак: время последней загрузки в staging на момент этой сборки (macros/changed_days.sql)
+        -- водяной знак: время последней загрузки в staging на момент этой сборки (macros/changed_days.sql)
     ,   {{ staging_loaded_at() }}                    as src_loaded_at
 from s
 group by s_transaction_id, s_created_at
