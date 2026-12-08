@@ -14,7 +14,3 @@ vars:
 models:
   lab08:
     +materialized: table
-    intermediate:
-      +materialized: table
-    core:
-      +materialized: table

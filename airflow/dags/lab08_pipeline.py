@@ -26,8 +26,10 @@ def load_staging():
         settings={"max_query_size": 50_000_000},
     )
 
-    # сверка всех файлов бакета одним запросом. Без WHERE: фильтр по списку файлов S3
-    # роняет ClickHouse 26.9 (SIZES_OF_COLUMNS_DOESNT_MATCH), поэтому фильтруем здесь
+    # Для начала соберем все файлы, которые надо перезагрузить
+    # Логичнее конечно было бы определить список таковых через sql-конструкцию where
+    # вместо not is_synced, но она почему-то у клика 26.9 грохается (SIZES_OF_COLUMNS_DOESNT_MATCH)
+    # поэтому фильтруем здесь
     rows = client.query("SELECT kind, path, is_synced FROM lab08.v_s3_files SETTINGS s3_skip_empty_files = 0")
     todo = {kind: [] for kind in KINDS}
     for kind, path, is_synced in rows.result_rows:
@@ -35,7 +37,7 @@ def load_staging():
             todo[kind].append(path)
     print("файлов к загрузке:", {kind: len(paths) for kind, paths in todo.items()})
 
-    # запросы из load_staging.sql: в каждом есть %(вид)s, вместо него подставляется список файлов
+    # А тут перезагружаем те файлы, которые надо перезагрузить
     for statement in SQL_FILE.read_text().split(";"):
         code = "\n".join(line for line in statement.splitlines() if not line.strip().startswith("--")).strip()
         if not code:
