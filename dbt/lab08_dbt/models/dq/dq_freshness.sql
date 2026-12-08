@@ -7,22 +7,20 @@
 {{ config(materialized='view') }}
 
 with m as (
-    select
-        dateDiff('minute', (select max(checked_at) from {{ ref('dq_daily') }}), now())      as minutes_since_check,
-        dateDiff('minute', (select max(loaded_at)
-                            from {{ source('stg', 'stg_transactions') }}
-                            where source = 's3'), now())                                      as minutes_since_load,
-        dateDiff('minute', (select if(count() = 0, null, max(loaded_at))
-                            from {{ source('stg', 'stg_transactions') }}
-                            where source = 'kafka'), now())                                   as minutes_since_stream
+select  dateDiff('minute', (select max(checked_at) from {{ ref('dq_daily') }}), now())    as minutes_since_check
+    ,   dateDiff('minute', (select  max(loaded_at)
+                            from    {{ source('stg', 'stg_transactions') }}
+                            where   source = 's3'), now())                                    as minutes_since_load
+    ,   dateDiff('minute', (select  if(count() = 0, null, max(loaded_at))
+                            from    {{ source('stg', 'stg_transactions') }}
+                            where   source = 'kafka'), now())                                 as minutes_since_stream
 )
 
-select
-    minutes_since_check,
-    multiIf(minutes_since_check <= 15, 'green', minutes_since_check <= 30, 'yellow', 'red')  as check_status,
-    minutes_since_load,
-    multiIf(minutes_since_load <= 15, 'green', minutes_since_load <= 30, 'yellow', 'red')    as load_status,
-    minutes_since_stream,
-    multiIf(minutes_since_stream is null, 'off',
-            minutes_since_stream <= 15, 'green', minutes_since_stream <= 30, 'yellow', 'red') as stream_status
-from m
+select  minutes_since_check
+    ,   multiIf(minutes_since_check <= 15, 'green', minutes_since_check <= 30, 'yellow', 'red')  as check_status
+    ,   minutes_since_load
+    ,   multiIf(minutes_since_load <= 15, 'green', minutes_since_load <= 30, 'yellow', 'red')    as load_status
+    ,   minutes_since_stream
+    ,   multiIf(minutes_since_stream is null, 'off',
+                minutes_since_stream <= 15, 'green', minutes_since_stream <= 30, 'yellow', 'red') as stream_status
+from    m
