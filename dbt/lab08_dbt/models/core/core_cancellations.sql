@@ -13,23 +13,26 @@ select  cancellation_id         as s_cancellation_id
     ,   refund_amount           as s_refund_amount
     ,   source                  as s_source
     ,   loaded_at               as s_loaded_at
+        -- какую версию отмены брать: сначала по приоритету источника, потом самую свежую
+        -- (S3 = 2 — источник правды, Kafka = 1, неизвестный источник = 0)
+    ,   (multiIf(source = 's3', 2, source = 'kafka', 1, 0), loaded_at) as s_pick
 from    {{ source('stg', 'stg_cancellations') }} final
 where   json_ok = 1
         and cancellation_id is not null
 ), c as (
 select  assumeNotNull(s_cancellation_id)                                      as c_cancellation_id
-    ,   argMax(s_original_transaction_id, (s_source = 's3', s_loaded_at))     as c_original_transaction_id
-    ,   argMax(s_reason,                  (s_source = 's3', s_loaded_at))     as c_reason
-    ,   argMax(s_cancelled_at,            (s_source = 's3', s_loaded_at))     as c_cancelled_at
-    ,   argMax(s_refund_amount,           (s_source = 's3', s_loaded_at))     as c_refund_amount
+    ,   argMax(s_original_transaction_id, s_pick)                             as c_original_transaction_id
+    ,   argMax(s_reason,                  s_pick)                             as c_reason
+    ,   argMax(s_cancelled_at,            s_pick)                             as c_cancelled_at
+    ,   argMax(s_refund_amount,           s_pick)                             as c_refund_amount
     ,   max(s_source = 's3')                                                  as c_in_batch
     ,   max(s_source = 'kafka')                                               as c_in_stream
 from s
 group by s_cancellation_id
 ), candidates as (
-select  c.c_cancellation_id as m_cancellation_id,
-    ,   t.created_at        as m_created_at,
-    ,   -- cancelled_at записан с точностью до минуты, поэтому сравниваем с запасом в минуту
+select  c.c_cancellation_id as m_cancellation_id
+    ,   t.created_at        as m_created_at
+        -- cancelled_at записан с точностью до минуты, поэтому сравниваем с запасом в минуту
     ,   toUInt8(t.created_at <= c.c_cancelled_at + interval 1 minute) as m_before_cancel
 from    c
         inner join (
