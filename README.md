@@ -13,9 +13,9 @@
                  │                                         │
                  │ load_staging (Airflow, раз в 10 мин)    │ материализованные представления (непрерывно)
                  └───────────────────►  stg_*  ◄───────────┘
-                                          │
-                                          │ dbt (Airflow + Cosmos, раз в 10 мин)
-                                          ▼
+   dbt (Airflow + Cosmos, раз в 10 мин) │ │
+                          ┌─────────────┘ │
+                          ▼               ▼
                  int_transactions ──► core_* ──► mart_transactions, dq_*, rt_pulse
                                           │
                                           ▼

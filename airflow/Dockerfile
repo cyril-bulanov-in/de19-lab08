@@ -16,7 +16,7 @@ RUN pip install --no-cache-dir \
         "astronomer-cosmos>=1.8,<2" \
         clickhouse-connect
 
-# Настройка только через переменные окружения, без airflow.cfg (как в lab06)
+# Настройка только через переменные окружения, без airflow.cfg
 ENV AIRFLOW__CORE__LOAD_EXAMPLES=False \
     AIRFLOW__CORE__DEFAULT_TIMEZONE=utc \
     AIRFLOW__WEBSERVER__DEFAULT_UI_TIMEZONE=UTC \
